@@ -86,7 +86,7 @@ function initialState(mineUid, moveUid = "", round = 1) {
         playerX: 3,
         playerY: 0,
 
-        stamina: 4,
+        stamina: 5,
         mines: [],
         moved: false,
 
@@ -766,7 +766,7 @@ $("confirm").onclick = () => {
 
         s.phase = "move";
 
-        s.stamina = 4;
+        s.stamina = 5;
         s.moved = false;
 
         return s;
@@ -825,7 +825,7 @@ function handleExplosion() {
 
                 s.mines = [];
 
-                s.stamina = 4;
+                s.stamina = 5;
                 s.moved = false;
 
                 s.turn++;
