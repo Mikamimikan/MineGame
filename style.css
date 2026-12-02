@@ -91,16 +91,70 @@ button:disabled {
     min-height: 20px;
 }
 
-#board {
+
+/* ゲーム画面 */
+
+.game-layout {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 30px;
+    margin: 15px auto;
+}
+
+.game-main {
+    min-width: 0;
+}
+
+
+/* 盤面と座標 */
+
+.board-layout {
+    display: grid;
+    grid-template-columns: 22px min(440px, 80vw, 48vh);
+    grid-template-rows: 24px auto;
+    gap: 4px;
+}
+
+.column-labels {
+    grid-column: 2;
+    grid-row: 1;
     display: grid;
     grid-template-columns: repeat(8, 1fr);
     gap: 4px;
-    width: min(440px, 90vw, 48vh);
-    margin: 12px auto;
+    color: #aaaaaa;
+    font-weight: bold;
+}
+
+.row-labels {
+    grid-column: 1;
+    grid-row: 2;
+    display: grid;
+    grid-template-rows: repeat(10, 1fr);
+    gap: 4px;
+    color: #aaaaaa;
+    font-weight: bold;
+}
+
+.row-labels span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#board {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-column: 2;
+    grid-row: 2;
+    gap: 4px;
+    width: 100%;
+    margin: 0;
 }
 
 .cell {
     aspect-ratio: 1;
+    min-width: 0;
     background: #303846;
     border: 2px solid #485364;
     border-radius: 5px;
@@ -145,6 +199,7 @@ button:disabled {
 }
 
 @keyframes explode {
+
     from {
         background: #ff3300;
         transform: scale(0.9);
@@ -154,7 +209,11 @@ button:disabled {
         background: #ffcc00;
         transform: scale(1.08);
     }
+
 }
+
+
+/* ゲーム操作ボタン */
 
 .buttons {
     margin-top: 10px;
@@ -197,61 +256,6 @@ button:disabled {
     color: #8ed6ff;
 }
 
-/* ゲーム画面のレイアウト */
-
-.game-layout {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 30px;
-    margin: 15px auto;
-}
-
-.game-main {
-    min-width: 0;
-}
-
-/* 盤面の座標 */
-
-.board-layout {
-    display: grid;
-    grid-template-columns: 22px min(440px, 80vw, 48vh);
-    grid-template-rows: 24px auto;
-    gap: 4px;
-}
-
-.column-labels {
-    grid-column: 2;
-    grid-row: 1;
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    gap: 4px;
-    color: #aaaaaa;
-    font-weight: bold;
-}
-
-.row-labels {
-    grid-column: 1;
-    grid-row: 2;
-    display: grid;
-    grid-template-rows: repeat(10, 1fr);
-    gap: 4px;
-    color: #aaaaaa;
-    font-weight: bold;
-}
-
-.row-labels span {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-#board {
-    grid-column: 2;
-    grid-row: 2;
-    width: 100%;
-    margin: 0;
-}
 
 /* チャット欄 */
 
@@ -269,7 +273,15 @@ button:disabled {
     color: #ffcc55;
     font-size: 19px;
     text-align: center;
-    margin: 0 0 15px;
+    margin: 0;
+}
+
+.chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 15px;
 }
 
 #chatMessages {
@@ -348,9 +360,36 @@ button:disabled {
     min-height: 15px;
 }
 
-/* スマホ・小さい画面への対応 */
+#chatStatus.error {
+    color: #ff7777;
+}
+
+
+/* ミュート機能 */
+
+#muteButton {
+    background: #485364;
+    font-size: 12px;
+    padding: 8px 10px;
+    margin: 0;
+}
+
+#muteButton.muted {
+    background: #b13d3d;
+}
+
+.muted-notice {
+    color: #aaaaaa;
+    text-align: center;
+    font-size: 12px;
+    padding: 10px;
+}
+
+
+/* スマホ対応 */
 
 @media (max-width: 750px) {
+
     .game-layout {
         flex-direction: column;
         align-items: center;
@@ -359,4 +398,5 @@ button:disabled {
     #chatMessages {
         height: 200px;
     }
+
 }
