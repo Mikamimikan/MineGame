@@ -29,6 +29,8 @@ const db = getDatabase(app);
 
 const $ = id => document.getElementById(id);
 
+
+// ゲーム用変数
 let uid;
 let roomId;
 let gameRef;
@@ -37,11 +39,15 @@ let selectedMines = [];
 let explosionTimer;
 let busy = false;
 
+
 // チャット用変数
 let chatRef;
 let stopChat;
 let chatBusy = false;
 let lastChatTime = 0;
+let muted = false;
+let chatHistory = [];
+
 
 $("create").disabled = true;
 $("join").disabled = true;
@@ -97,6 +103,7 @@ function initialState(mineUid, moveUid = "", round = 1) {
         voteMismatch: false,
         voteVersion: 0
     };
+
 }
 
 
@@ -121,6 +128,7 @@ $("create").onclick = async () => {
         gameRef = ref(db, `rooms/${roomId}/game`);
 
         const result = await runTransaction(
+
             gameRef,
 
             current => {
@@ -132,6 +140,7 @@ $("create").onclick = async () => {
             },
 
             { applyLocally: false }
+
         );
 
         if (!result.committed) {
@@ -153,6 +162,7 @@ $("create").onclick = async () => {
         busy = false;
 
     }
+
 };
 
 
@@ -169,6 +179,7 @@ $("join").onclick = async () => {
             "6桁の番号を入力してください";
 
         return;
+
     }
 
     busy = true;
@@ -235,6 +246,7 @@ $("join").onclick = async () => {
         busy = false;
 
     }
+
 };
 
 
@@ -268,7 +280,6 @@ function startRoom() {
         render();
         handleExplosion();
 
-        // チャット接続
         if (!chatRef) {
             startChat();
         }
@@ -278,6 +289,7 @@ function startRoom() {
         $("message").textContent = error.message;
 
     });
+
 }
 
 
@@ -324,11 +336,13 @@ function render() {
 
             cell.className = "cell";
 
-            // マスの座標
+
+            // 座標表示
             const column = String.fromCharCode(65 + x);
 
             cell.title =
                 column + (y === 0 ? "S" : y === 9 ? "G" : y);
+
 
             if (y === 0) {
                 cell.classList.add("start");
@@ -338,6 +352,7 @@ function render() {
                 cell.classList.add("goal");
             }
 
+
             const actualMine = mines.some(
                 m => m.x === x && m.y === y
             );
@@ -345,6 +360,7 @@ function render() {
             const selected = selectedMines.some(
                 m => m.x === x && m.y === y
             );
+
 
             const visibleMine =
 
@@ -613,7 +629,7 @@ async function changeGame(update) {
 // ターン終了処理
 function finishTurn(s) {
 
-    // 移動終了時だけ地雷を判定する
+    // 終了地点だけ地雷判定
     const hit = (s.mines || []).some(
         m => m.x === s.playerX &&
              m.y === s.playerY
@@ -621,13 +637,11 @@ function finishTurn(s) {
 
     if (hit) {
 
-        // 地雷の上で移動終了した場合は敗北
         s.phase = "over";
         s.winner = s.mineUid;
 
     } else {
 
-        // 安全な場所なら爆発演出へ
         s.phase = "explosion";
 
     }
@@ -702,9 +716,6 @@ function clickCell(x, y) {
             s.moved = true;
 
 
-            // 移動途中では地雷を判定しない
-
-
             // ゴール到達
             if (y === 9) {
 
@@ -714,7 +725,7 @@ function clickCell(x, y) {
             }
 
 
-            // スタミナ切れでターン終了
+            // スタミナ切れ
             else if (s.stamina === 0) {
 
                 return finishTurn(s);
@@ -783,7 +794,6 @@ $("end").onclick = () => {
             !s.moved) return;
 
 
-        // 終了地点で地雷を判定
         return finishTurn(s);
 
     });
@@ -887,7 +897,7 @@ function voteRematch(choice) {
         s.voteMismatch = false;
 
 
-        // 両方が投票した場合
+        // 両方が投票
         if (s.mineVote && s.moveVote) {
 
 
@@ -956,6 +966,24 @@ $("swap").onclick = () => {
 // ========================================
 
 
+// URL判定
+function containsURL(text) {
+
+    if (typeof text !== "string") return true;
+
+    const normalized = text
+        .normalize("NFKC")
+        .toLowerCase()
+        .replace(/[\u200B-\u200D\uFEFF]/g, "");
+
+    const urlPattern =
+        /(?:https?|ftp)\s*:|www\s*\.|(?:[\p{L}\p{N}-]+\.)+(?:com|net|org|jp|io|gg|xyz|info|me|co|app|dev|tv|ly|link|site|online|click|ru|cn|uk|ai)\b/iu;
+
+    return urlPattern.test(normalized);
+
+}
+
+
 // チャット開始
 function startChat() {
 
@@ -964,6 +992,8 @@ function startChat() {
     }
 
     chatRef = ref(db, `rooms/${roomId}/chat`);
+
+    chatHistory = [];
 
     $("chatMessages").innerHTML = "";
 
@@ -977,77 +1007,155 @@ function startChat() {
 
     stopChat = onValue(chatQuery, snapshot => {
 
-        const chatMessages = $("chatMessages");
-
-        chatMessages.innerHTML = "";
+        chatHistory = [];
 
         snapshot.forEach(child => {
 
             const data = child.val();
 
-            if (!data) return;
-
-            const message = document.createElement("div");
-
-            message.className = "chat-message";
-
-
-            // 役割ごとの色分け
-            if (data.role === "地雷側") {
-
-                message.classList.add("mine-side");
-
-            } else {
-
-                message.classList.add("move-side");
-
+            if (data) {
+                chatHistory.push(data);
             }
-
-
-            // 自分のメッセージ
-            if (data.uid === uid) {
-
-                message.classList.add("my-message");
-
-            }
-
-
-            // 名前
-            const name = document.createElement("div");
-
-            name.className = "chat-name";
-
-            name.textContent =
-                data.role +
-                (data.uid === uid ? "（自分）" : "");
-
-
-            // メッセージ本文
-            const text = document.createElement("div");
-
-            text.className = "chat-text";
-
-            text.textContent = data.text;
-
-
-            message.appendChild(name);
-            message.appendChild(text);
-
-            chatMessages.appendChild(message);
 
         });
 
-
-        // 最新のメッセージまでスクロール
-        chatMessages.scrollTop =
-            chatMessages.scrollHeight;
+        renderChat();
 
     }, error => {
 
-        $("chatStatus").textContent =
-            "チャット接続エラー：" + error.message;
+        chatError(
+            "チャット接続エラー：" + error.message
+        );
 
     });
+
+}
+
+
+// チャット描画
+function renderChat() {
+
+    const chatMessages = $("chatMessages");
+
+    chatMessages.innerHTML = "";
+
+
+    // ミュート中の表示
+    if (muted) {
+
+        const notice = document.createElement("div");
+
+        notice.className = "muted-notice";
+
+        notice.textContent =
+            "相手のチャットを非表示にしています";
+
+        chatMessages.appendChild(notice);
+
+    }
+
+
+    chatHistory.forEach(data => {
+
+
+        // 相手のメッセージを非表示
+        if (muted && data.uid !== uid) return;
+
+
+        // URLを含むメッセージを非表示
+        if (containsURL(data.text)) return;
+
+
+        const message = document.createElement("div");
+
+        message.className = "chat-message";
+
+
+        // 役割ごとの色分け
+        if (data.role === "地雷側") {
+
+            message.classList.add("mine-side");
+
+        } else {
+
+            message.classList.add("move-side");
+
+        }
+
+
+        // 自分のメッセージ
+        if (data.uid === uid) {
+
+            message.classList.add("my-message");
+
+        }
+
+
+        // 名前
+        const name = document.createElement("div");
+
+        name.className = "chat-name";
+
+        name.textContent =
+            data.role +
+            (data.uid === uid ? "（自分）" : "");
+
+
+        // メッセージ本文
+        const text = document.createElement("div");
+
+        text.className = "chat-text";
+
+        text.textContent = data.text;
+
+
+        message.appendChild(name);
+        message.appendChild(text);
+
+        chatMessages.appendChild(message);
+
+    });
+
+
+    // 最新メッセージまでスクロール
+    chatMessages.scrollTop =
+        chatMessages.scrollHeight;
+
+}
+
+
+// ミュート切り替え
+$("muteButton").onclick = () => {
+
+    muted = !muted;
+
+    const button = $("muteButton");
+
+    if (muted) {
+
+        button.textContent = "🔇 ミュート解除";
+
+        button.classList.add("muted");
+
+    } else {
+
+        button.textContent = "🔊 ミュート";
+
+        button.classList.remove("muted");
+
+    }
+
+    renderChat();
+
+};
+
+
+// エラーメッセージ
+function chatError(message) {
+
+    $("chatStatus").textContent = message;
+
+    $("chatStatus").classList.add("error");
 
 }
 
@@ -1069,19 +1177,33 @@ async function sendChat() {
     // 文字数制限
     if (text.length > 100) {
 
-        $("chatStatus").textContent =
-            "100文字以内で入力してください";
+        chatError(
+            "100文字以内で入力してください"
+        );
 
         return;
 
     }
 
 
-    // 連続送信を制限
+    // URL禁止
+    if (containsURL(text)) {
+
+        chatError(
+            "URLを含むメッセージは送信できません"
+        );
+
+        return;
+
+    }
+
+
+    // 連続送信制限
     if (Date.now() - lastChatTime < 1000) {
 
-        $("chatStatus").textContent =
-            "少し待ってから送信してください";
+        chatError(
+            "少し待ってから送信してください"
+        );
 
         return;
 
@@ -1118,12 +1240,15 @@ async function sendChat() {
 
         $("chatStatus").textContent = "";
 
+        $("chatStatus").classList.remove("error");
+
         input.focus();
 
     } catch (error) {
 
-        $("chatStatus").textContent =
-            "送信失敗：" + error.message;
+        chatError(
+            "送信失敗：" + error.message
+        );
 
     } finally {
 
@@ -1135,10 +1260,22 @@ async function sendChat() {
 
 }
 
+
+// フォームの再読み込み防止
+$("chatForm").onsubmit = event => {
+
+    event.preventDefault();
+
+};
+
+
 // 送信ボタン
 $("chatSend").onclick = () => {
+
     sendChat();
+
 };
+
 
 // Enterキーで送信
 $("chatInput").addEventListener("keydown", event => {
