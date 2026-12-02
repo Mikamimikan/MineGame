@@ -114,7 +114,6 @@ $("create").onclick = async () => {
         gameRef = ref(db, `rooms/${roomId}/game`);
 
         const result = await runTransaction(
-
             gameRef,
 
             current => {
@@ -126,7 +125,6 @@ $("create").onclick = async () => {
             },
 
             { applyLocally: false }
-
         );
 
         if (!result.committed) {
@@ -186,7 +184,6 @@ $("join").onclick = async () => {
         }
 
         const result = await runTransaction(
-
             gameRef,
 
             s => {
@@ -210,7 +207,6 @@ $("join").onclick = async () => {
             },
 
             { applyLocally: false }
-
         );
 
         if (!result.committed) {
@@ -322,7 +318,6 @@ function render() {
                 cell.classList.add("goal");
             }
 
-
             const actualMine = mines.some(
                 m => m.x === x && m.y === y
             );
@@ -330,7 +325,6 @@ function render() {
             const selected = selectedMines.some(
                 m => m.x === x && m.y === y
             );
-
 
             const visibleMine =
 
@@ -368,10 +362,12 @@ function render() {
                 cell.classList.add("player");
                 cell.textContent = "●";
 
-                if (state.phase === "over" &&
-                    actualMine) {
+                if (actualMine &&
+                    (state.phase === "explosion" ||
+                     state.phase === "over")) {
 
                     cell.textContent = "💥";
+                    cell.classList.add("explosion");
 
                 }
 
@@ -576,13 +572,9 @@ async function changeGame(update) {
     try {
 
         await runTransaction(
-
             gameRef,
-
             update,
-
             { applyLocally: false }
-
         );
 
     } catch (error) {
@@ -594,6 +586,33 @@ async function changeGame(update) {
         busy = false;
 
     }
+
+}
+
+
+// ターン終了処理
+function finishTurn(s) {
+
+    // 移動終了時だけ地雷を判定する
+    const hit = (s.mines || []).some(
+        m => m.x === s.playerX &&
+             m.y === s.playerY
+    );
+
+    if (hit) {
+
+        // 地雷の上で移動終了した場合は敗北
+        s.phase = "over";
+        s.winner = s.mineUid;
+
+    } else {
+
+        // 安全な場所なら爆発演出へ
+        s.phase = "explosion";
+
+    }
+
+    return s;
 
 }
 
@@ -614,9 +633,7 @@ function clickCell(x, y) {
 
 
         const index = selectedMines.findIndex(
-
             m => m.x === x && m.y === y
-
         );
 
 
@@ -664,24 +681,11 @@ function clickCell(x, y) {
             s.moved = true;
 
 
-            const hit = (s.mines || []).some(
-
-                m => m.x === x && m.y === y
-
-            );
-
-
-            // 地雷を踏んだ
-            if (hit) {
-
-                s.phase = "over";
-                s.winner = s.mineUid;
-
-            }
+            // 移動途中では地雷を判定しない
 
 
             // ゴール到達
-            else if (y === 9) {
+            if (y === 9) {
 
                 s.phase = "over";
                 s.winner = s.moveUid;
@@ -689,10 +693,10 @@ function clickCell(x, y) {
             }
 
 
-            // スタミナ切れ
+            // スタミナ切れでターン終了
             else if (s.stamina === 0) {
 
-                s.phase = "explosion";
+                return finishTurn(s);
 
             }
 
@@ -740,7 +744,7 @@ $("confirm").onclick = () => {
 };
 
 
-// ターン終了
+// ターン終了ボタン
 $("end").onclick = () => {
 
     const expectedTurn = state.turn;
@@ -755,9 +759,9 @@ $("end").onclick = () => {
             s.round !== expectedRound ||
             !s.moved) return;
 
-        s.phase = "explosion";
 
-        return s;
+        // 終了地点で地雷を判定
+        return finishTurn(s);
 
     });
 
