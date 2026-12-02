@@ -1,0 +1,198 @@
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    padding: 15px;
+    background: #11151d;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+h1 {
+    color: #ffcc55;
+    letter-spacing: 5px;
+    margin: 10px 0 20px;
+}
+
+#lobby {
+    background: #202632;
+    max-width: 400px;
+    margin: 40px auto;
+    padding: 25px;
+    border-radius: 15px;
+}
+
+.join-area {
+    margin-top: 20px;
+}
+
+input {
+    width: 150px;
+    padding: 12px;
+    font-size: 18px;
+    text-align: center;
+    border: none;
+    border-radius: 6px;
+}
+
+button {
+    background: #3977c5;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    margin: 5px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(1.2);
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#roomInfo {
+    color: #aaaaaa;
+    font-size: 15px;
+}
+
+#role {
+    color: #ffcc55;
+    font-size: 22px;
+    font-weight: bold;
+    margin: 8px;
+}
+
+#turn {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+#phase {
+    font-size: 20px;
+    margin: 8px;
+}
+
+#status {
+    color: #8ed6ff;
+    margin: 8px;
+    min-height: 20px;
+}
+
+#board {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    width: min(440px, 90vw, 48vh);
+    margin: 12px auto;
+}
+
+.cell {
+    aspect-ratio: 1;
+    background: #303846;
+    border: 2px solid #485364;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(12px, 3vh, 25px);
+    cursor: pointer;
+    user-select: none;
+}
+
+.cell:hover {
+    filter: brightness(1.2);
+}
+
+.start {
+    background: #285d92;
+}
+
+.goal {
+    background: #287548;
+}
+
+.player {
+    background: #e7b83c;
+    color: white;
+    border-color: #fff0a0;
+}
+
+.mine {
+    background: #8c3030;
+    border-color: #ff5555;
+}
+
+.movable {
+    border-color: #6effa1;
+    background: #365b49;
+}
+
+.explosion {
+    animation: explode 0.4s infinite alternate;
+}
+
+@keyframes explode {
+    from {
+        background: #ff3300;
+        transform: scale(0.9);
+    }
+
+    to {
+        background: #ffcc00;
+        transform: scale(1.08);
+    }
+}
+
+.buttons {
+    margin-top: 10px;
+}
+
+#confirm {
+    background: #b13d3d;
+}
+
+#end {
+    background: #287d52;
+}
+
+#restart {
+    background: #3977c5;
+}
+
+#swap {
+    background: #a65c32;
+}
+
+#leave {
+    background: #555555;
+}
+
+#message {
+    color: #ffcc55;
+    font-size: 24px;
+    font-weight: bold;
+    margin: 10px;
+}
+
+#rematchMessage {
+    color: #8ed6ff;
+    font-size: 16px;
+    min-height: 20px;
+}
+
+#lobbyMessage {
+    color: #8ed6ff;
+}
