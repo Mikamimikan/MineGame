@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MINE GAME</title>
-    <link rel="stylesheet" href="./style.css?v=2">
+    <link rel="stylesheet" href="./style.css?v=3">
 </head>
 <body>
 
@@ -37,38 +37,98 @@
         <div id="phase"></div>
         <div id="status"></div>
 
-        <div id="board"></div>
+        <div class="game-layout">
 
-        <div class="buttons">
+            <div class="game-main">
 
-            <button id="confirm" hidden>
-                地雷設置完了
-            </button>
+                <div class="board-layout">
 
-            <button id="end" hidden>
-                ターン終了
-            </button>
+                    <div class="column-labels">
+                        <span>A</span>
+                        <span>B</span>
+                        <span>C</span>
+                        <span>D</span>
+                        <span>E</span>
+                        <span>F</span>
+                        <span>G</span>
+                        <span>H</span>
+                    </div>
 
-            <button id="restart" hidden>
-                もう一回
-            </button>
+                    <div class="row-labels">
+                        <span>G</span>
+                        <span>8</span>
+                        <span>7</span>
+                        <span>6</span>
+                        <span>5</span>
+                        <span>4</span>
+                        <span>3</span>
+                        <span>2</span>
+                        <span>1</span>
+                        <span>S</span>
+                    </div>
 
-            <button id="swap" hidden>
-                役割交代
-            </button>
+                    <div id="board"></div>
 
-            <button id="leave">
-                退出
-            </button>
+                </div>
+
+                <div class="buttons">
+
+                    <button id="confirm" hidden>
+                        地雷設置完了
+                    </button>
+
+                    <button id="end" hidden>
+                        ターン終了
+                    </button>
+
+                    <button id="restart" hidden>
+                        もう一回
+                    </button>
+
+                    <button id="swap" hidden>
+                        役割交代
+                    </button>
+
+                    <button id="leave">
+                        退出
+                    </button>
+
+                </div>
+
+                <p id="message"></p>
+                <p id="rematchMessage"></p>
+
+            </div>
+
+            <div id="chatPanel">
+
+                <h2>対戦チャット</h2>
+
+                <div id="chatMessages"></div>
+
+                <form id="chatForm">
+
+                    <input id="chatInput"
+                           type="text"
+                           maxlength="100"
+                           autocomplete="off"
+                           placeholder="メッセージを入力">
+
+                    <button id="chatSend" type="submit">
+                        送信
+                    </button>
+
+                </form>
+
+                <p id="chatStatus"></p>
+
+            </div>
 
         </div>
 
-        <p id="message"></p>
-        <p id="rematchMessage"></p>
-
     </div>
 
-    <script type="module" src="./script.js?v=2"></script>
+    <script type="module" src="./script.js?v=3"></script>
 
 </body>
 </html>
