@@ -196,3 +196,167 @@ button:disabled {
 #lobbyMessage {
     color: #8ed6ff;
 }
+
+/* ゲーム画面のレイアウト */
+
+.game-layout {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 30px;
+    margin: 15px auto;
+}
+
+.game-main {
+    min-width: 0;
+}
+
+/* 盤面の座標 */
+
+.board-layout {
+    display: grid;
+    grid-template-columns: 22px min(440px, 80vw, 48vh);
+    grid-template-rows: 24px auto;
+    gap: 4px;
+}
+
+.column-labels {
+    grid-column: 2;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+    color: #aaaaaa;
+    font-weight: bold;
+}
+
+.row-labels {
+    grid-column: 1;
+    grid-row: 2;
+    display: grid;
+    grid-template-rows: repeat(10, 1fr);
+    gap: 4px;
+    color: #aaaaaa;
+    font-weight: bold;
+}
+
+.row-labels span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#board {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    margin: 0;
+}
+
+/* チャット欄 */
+
+#chatPanel {
+    width: 320px;
+    max-width: 95vw;
+    background: #202632;
+    border: 1px solid #485364;
+    border-radius: 12px;
+    padding: 15px;
+    text-align: left;
+}
+
+#chatPanel h2 {
+    color: #ffcc55;
+    font-size: 19px;
+    text-align: center;
+    margin: 0 0 15px;
+}
+
+#chatMessages {
+    height: 350px;
+    overflow-y: auto;
+    background: #11151d;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.chat-message {
+    background: #303846;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.chat-message.mine-side {
+    border-left: 3px solid #ffcc55;
+}
+
+.chat-message.move-side {
+    border-left: 3px solid #8ed6ff;
+}
+
+.chat-message.my-message {
+    background: #364454;
+}
+
+.chat-name {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.mine-side .chat-name {
+    color: #ffcc55;
+}
+
+.move-side .chat-name {
+    color: #8ed6ff;
+}
+
+.chat-text {
+    color: white;
+    font-size: 15px;
+}
+
+#chatForm {
+    display: flex;
+    gap: 5px;
+    margin-top: 10px;
+}
+
+#chatInput {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    font-size: 14px;
+    text-align: left;
+    background: #303846;
+    color: white;
+    border: 1px solid #485364;
+}
+
+#chatSend {
+    margin: 0;
+    padding: 10px 14px;
+}
+
+#chatStatus {
+    color: #aaaaaa;
+    font-size: 12px;
+    min-height: 15px;
+}
+
+/* スマホ・小さい画面への対応 */
+
+@media (max-width: 750px) {
+    .game-layout {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    #chatMessages {
+        height: 200px;
+    }
+}
