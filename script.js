@@ -1135,15 +1135,23 @@ async function sendChat() {
 
 }
 
-
-// 送信ボタン・Enterキー
-$("chatForm").onsubmit = event => {
-
-    event.preventDefault();
-
+// 送信ボタン
+$("chatSend").onclick = () => {
     sendChat();
-
 };
+
+// Enterキーで送信
+$("chatInput").addEventListener("keydown", event => {
+
+    if (event.key === "Enter" && !event.isComposing) {
+
+        event.preventDefault();
+
+        sendChat();
+
+    }
+
+});
 
 
 // 退出
