@@ -1,0 +1,189 @@
+body.title-active {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+body.title-active #mainContent {
+    display: none;
+}
+
+body:not(.title-active) #titleScreen {
+    display: none;
+}
+
+#titleScreen {
+    position: fixed;
+    inset: 0;
+    isolation: isolate;
+    overflow: hidden;
+    background: #08080b;
+    color: #e8e3dc;
+    font-family: Georgia, serif;
+}
+
+#titleCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+}
+
+.titleShade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    background: linear-gradient(
+        #05050866,
+        transparent 40%,
+        #05050811 75%,
+        #05050899
+    );
+}
+
+.titleMenu {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    width: min(500px, 90vw);
+    transform: translate(-50%, -50%);
+
+    animation: titleAppear 2s ease-out;
+}
+
+@keyframes titleAppear {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -55%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
+
+.titleLogo {
+    font-size: clamp(65px, 12vh, 130px);
+    font-weight: bold;
+    letter-spacing: 0.15em;
+    line-height: 0.92;
+
+    margin-bottom: 55px;
+
+    text-shadow: 0 4px 20px black;
+}
+
+.titleLogo span {
+    display: block;
+    color: #b53b43;
+
+    text-shadow:
+        0 0 30px #9d252755,
+        0 3px 8px black;
+}
+
+#titleScreen .titleButton {
+    display: block;
+    width: min(320px, 85%);
+    margin: 12px auto;
+    padding: 16px;
+
+    border: 1px solid #62565b;
+    border-radius: 0;
+
+    background: linear-gradient(
+        90deg,
+        #0a090de8,
+        #211c23ed,
+        #0a090de8
+    );
+
+    color: #e8e0d8;
+
+    font-family: Georgia, serif;
+    font-size: 14px;
+    font-weight: normal;
+    letter-spacing: 2px;
+
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#titleScreen .titleButton.primary {
+    background: linear-gradient(
+        90deg,
+        #240e15,
+        #69222c,
+        #240e15
+    );
+
+    border-color: #a74751;
+}
+
+#titleScreen .titleButton:hover {
+    background: #491820;
+    border-color: #d65c65;
+
+    box-shadow: 0 0 24px #a82c4055;
+
+    transform: scale(1.025);
+}
+
+#languageButton {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+
+    background: #151218;
+    border: 1px solid #62565b;
+    border-radius: 0;
+
+    color: #ddd;
+
+    font-family: Georgia, serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+.titleVersion {
+    position: absolute;
+    bottom: 18px;
+    left: 20px;
+
+    color: #83767b;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+#titleMessage {
+    color: #bfa9ad;
+    font-size: 13px;
+    min-height: 20px;
+}
+
+#backToTitle {
+    background: #555;
+    margin-top: 15px;
+}
+
+@media (max-height: 650px) {
+    .titleLogo {
+        font-size: 65px;
+        margin-bottom: 25px;
+    }
+
+    #titleScreen .titleButton {
+        padding: 10px;
+        margin: 7px auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .titleMenu {
+        animation: none;
+    }
+}

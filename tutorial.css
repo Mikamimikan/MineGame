@@ -1,0 +1,476 @@
+/* =========================
+   遊び方画面
+========================= */
+
+#tutorialScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+
+    overflow-y: auto;
+
+    background:
+        radial-gradient(
+            ellipse at bottom,
+            #32141d,
+            #100d13 55%,
+            #070709
+        );
+
+    color: #e8e3dc;
+    font-family: Arial, sans-serif;
+
+    padding: 20px;
+}
+
+.tutorialContainer {
+    width: min(680px, 100%);
+    margin: 0 auto;
+    padding-bottom: 20px;
+}
+
+.tutorialHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    border-bottom: 1px solid #49333d;
+    padding-bottom: 15px;
+}
+
+.tutorialHeader h2 {
+    font-family: Georgia, serif;
+    font-size: clamp(18px, 4vw, 28px);
+    letter-spacing: 3px;
+    margin: 0;
+}
+
+#tutorialScreen button {
+    background: #211a23;
+    border: 1px solid #62505b;
+    border-radius: 3px;
+
+    color: #e8e3dc;
+
+    font-size: 13px;
+    font-weight: normal;
+
+    padding: 10px 15px;
+    margin: 0;
+
+    transition: 0.2s;
+}
+
+#tutorialScreen button:hover {
+    background: #55202b;
+    border-color: #b54c59;
+}
+
+#tutorialScreen button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* 進行状況 */
+
+#tutorialProgress {
+    display: flex;
+    gap: 5px;
+    margin: 20px 0;
+}
+
+.tutorialProgressPart {
+    flex: 1;
+    height: 4px;
+    background: #342b34;
+    border-radius: 3px;
+}
+
+.tutorialProgressPart.completed {
+    background: #76333e;
+}
+
+.tutorialProgressPart.current {
+    background: #d45a65;
+    box-shadow: 0 0 12px #d45a6580;
+}
+
+#tutorialStepNumber {
+    color: #b64a55;
+    font-size: 13px;
+    letter-spacing: 4px;
+}
+
+#tutorialTitle {
+    font-size: 25px;
+    margin: 10px 0 20px;
+}
+
+/* アニメーション表示領域 */
+
+#tutorialVisual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 240px;
+
+    padding: 15px;
+
+    background: #0c0b10;
+    border: 1px solid #49333d;
+    border-radius: 8px;
+}
+
+/* 役割紹介 */
+
+#tutorialRoles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    width: 100%;
+}
+
+.tutorialRoleCard {
+    padding: 20px 12px;
+
+    background: #1c1820;
+    border: 1px solid #4b3c47;
+    border-radius: 6px;
+}
+
+.tutorialRoleCard h3 {
+    margin: 15px 0 10px;
+    font-size: 20px;
+}
+
+.tutorialRoleCard p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #c3b9c0;
+}
+
+.tutorialRoleIcon {
+    font-size: 55px;
+    animation: tutorialFloat 3s ease-in-out infinite;
+}
+
+.mineRole {
+    border-color: #783540;
+}
+
+.mineRole h3 {
+    color: #e76b75;
+}
+
+.moveRole {
+    border-color: #36576f;
+}
+
+.moveRole h3 {
+    color: #9ccbe9;
+}
+
+@keyframes tutorialFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+/* 盤面 */
+
+#tutorialBoardArea {
+    width: min(400px, 100%);
+}
+
+#tutorialBoardLabels {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+
+    gap: 4px;
+    margin-bottom: 5px;
+
+    color: #8b8088;
+    font-size: 12px;
+}
+
+#tutorialBoard {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 4px;
+}
+
+.tutorialCell {
+    position: relative;
+
+    aspect-ratio: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #29252e;
+    border: 1px solid #514651;
+    border-radius: 4px;
+
+    font-size: clamp(12px, 4vw, 24px);
+
+    transition:
+        background 0.2s,
+        border-color 0.2s;
+}
+
+.tutorialCell.startCell {
+    background: #203c56;
+    border-color: #39688b;
+}
+
+.tutorialCell.goalCell {
+    background: #1d4937;
+    border-color: #42855f;
+}
+
+.tutorialCell.mineCell {
+    background: #63232e;
+    border-color: #d64e5e;
+}
+
+.tutorialCell.pathCell {
+    background: #51452b;
+    border-color: #9d8147;
+}
+
+.tutorialCell.playerCell {
+    background: #8d702e;
+    border-color: #f4cf70;
+
+    box-shadow: 0 0 12px #edc15f50;
+}
+
+.tutorialPlayer {
+    position: relative;
+    z-index: 2;
+
+    width: 43%;
+    aspect-ratio: 1;
+
+    border-radius: 50%;
+
+    background: #edc15f;
+    border: 2px solid #fff0b4;
+
+    box-shadow: 0 0 10px #edc15f80;
+
+    animation: tutorialPlayerAppear 0.25s ease-out;
+}
+
+@keyframes tutorialPlayerAppear {
+    from {
+        transform: scale(0.5);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+/* 爆発 */
+
+.tutorialCell.explosionCell {
+    z-index: 3;
+    animation: tutorialExplosion 0.7s ease-out;
+    background: #642b1b;
+    border-color: #ff8c42;
+}
+
+@keyframes tutorialExplosion {
+    0% {
+        background: #fff5b0;
+        box-shadow: 0 0 30px #ffcc44;
+        transform: scale(1.2);
+    }
+
+    35% {
+        background: #ff591e;
+        box-shadow: 0 0 25px #ff451e;
+        transform: scale(1.08);
+    }
+
+    100% {
+        background: #642b1b;
+        box-shadow: none;
+        transform: scale(1);
+    }
+}
+
+.tutorialCell.victoryCell {
+    background: #317a4e;
+    border-color: #a1f5b4;
+    box-shadow: 0 0 18px #6cf09570;
+}
+
+/* スタミナ */
+
+#tutorialStaminaArea {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    margin-top: 18px;
+
+    color: #c7b9c2;
+    font-size: 13px;
+}
+
+#tutorialStaminaBar {
+    display: flex;
+    gap: 4px;
+    width: min(200px, 40vw);
+}
+
+.tutorialStaminaUnit {
+    flex: 1;
+    height: 12px;
+
+    background: #302b32;
+    border: 1px solid #504651;
+    border-radius: 2px;
+}
+
+.tutorialStaminaUnit.active {
+    background: #cba54d;
+    border-color: #edc15f;
+    box-shadow: 0 0 8px #edc15f40;
+}
+
+#tutorialStaminaValue {
+    color: #edc15f;
+    font-weight: bold;
+}
+
+/* 説明文 */
+
+#tutorialAnimationStatus {
+    min-height: 22px;
+    margin-top: 15px;
+
+    color: #e2b963;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+#tutorialDescription {
+    min-height: 65px;
+
+    font-size: 15px;
+    line-height: 1.8;
+
+    color: #cfc4cc;
+    white-space: pre-line;
+
+    margin: 15px 0;
+}
+
+/* 再戦紹介 */
+
+#tutorialRematch {
+    width: 100%;
+    padding: 20px 0;
+}
+
+.tutorialResultIcon {
+    font-size: 55px;
+}
+
+.tutorialRematchButtons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+
+    margin-top: 25px;
+}
+
+.tutorialRematchButtons div {
+    background: #39232d;
+    border: 1px solid #78505d;
+    border-radius: 4px;
+
+    padding: 15px;
+
+    font-size: 14px;
+}
+
+/* 操作ボタン */
+
+#tutorialReplay {
+    color: #bfb0b9;
+    margin-bottom: 20px !important;
+}
+
+.tutorialNavigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+
+    border-top: 1px solid #49333d;
+    padding-top: 20px;
+}
+
+#tutorialNext {
+    background: #57232e !important;
+    border-color: #a44754 !important;
+}
+
+#tutorialPage {
+    color: #aa98a3;
+    font-size: 13px;
+}
+
+@media (max-width: 500px) {
+
+    #tutorialScreen {
+        padding: 12px;
+    }
+
+    .tutorialHeader {
+        gap: 5px;
+    }
+
+    .tutorialHeader h2 {
+        letter-spacing: 1px;
+    }
+
+    #tutorialScreen button {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
+
+    #tutorialVisual {
+        padding: 10px;
+    }
+
+    .tutorialRoleCard {
+        padding: 15px 8px;
+    }
+
+    #tutorialTitle {
+        font-size: 21px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #tutorialScreen *,
+    #tutorialScreen *::before,
+    #tutorialScreen *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
