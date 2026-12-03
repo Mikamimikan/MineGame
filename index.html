@@ -1,144 +1,350 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MINE GAME</title>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>MINE MIND</title>
+
     <link rel="stylesheet" href="./style.css?v=5">
+    <link rel="stylesheet" href="./title.css?v=1">
+    <link rel="stylesheet" href="./tutorial.css?v=1">
+
 </head>
-<body>
 
-    <h1>MINE GAME</h1>
+<body class="title-active">
 
-    <div id="lobby">
+    <!-- タイトル画面 -->
 
-        <h2>オンライン対戦</h2>
+    <div id="titleScreen">
 
-        <button id="create">ルーム作成</button>
+        <canvas id="titleCanvas"></canvas>
 
-        <div class="join-area">
+        <div class="titleShade"></div>
 
-            <input id="roomInput"
-                   type="text"
-                   maxlength="6"
-                   placeholder="ルーム番号">
+        <button id="languageButton">
+            EN / JP
+        </button>
 
-            <button id="join">参加</button>
+        <div class="titleMenu">
+
+            <div class="titleLogo">
+                MINE
+                <span>MIND</span>
+            </div>
+
+            <button id="playOnline"
+                    class="titleButton primary">
+                PLAY ONLINE
+            </button>
+
+            <button id="playFriends"
+                    class="titleButton">
+                PLAY WITH FRIENDS
+            </button>
+
+            <button id="howToPlay"
+                    class="titleButton">
+                HOW TO PLAY
+            </button>
+
+            <button id="settingsButton"
+                    class="titleButton">
+                SETTINGS
+            </button>
+
+            <p id="titleMessage"></p>
 
         </div>
 
-        <p id="lobbyMessage">接続中...</p>
-
-    </div>
-
-    <div id="game" hidden>
-
-        <div id="roomInfo"></div>
-        <div id="role"></div>
-        <div id="turn"></div>
-        <div id="phase"></div>
-        <div id="status"></div>
-
-        <div class="game-layout">
-
-            <div class="game-main">
-
-                <div class="board-layout">
-
-                    <div class="column-labels">
-                        <span>A</span>
-                        <span>B</span>
-                        <span>C</span>
-                        <span>D</span>
-                        <span>E</span>
-                        <span>F</span>
-                        <span>G</span>
-                        <span>H</span>
-                    </div>
-
-                    <div class="row-labels">
-                        <span>G</span>
-                        <span>8</span>
-                        <span>7</span>
-                        <span>6</span>
-                        <span>5</span>
-                        <span>4</span>
-                        <span>3</span>
-                        <span>2</span>
-                        <span>1</span>
-                        <span>S</span>
-                    </div>
-
-                    <div id="board"></div>
-
-                </div>
-
-                <div class="buttons">
-
-                    <button id="confirm" hidden>
-                        地雷設置完了
-                    </button>
-
-                    <button id="end" hidden>
-                        ターン終了
-                    </button>
-
-                    <button id="restart" hidden>
-                        もう一回
-                    </button>
-
-                    <button id="swap" hidden>
-                        役割交代
-                    </button>
-
-                    <button id="leave">
-                        退出
-                    </button>
-
-                </div>
-
-                <p id="message"></p>
-                <p id="rematchMessage"></p>
-
-            </div>
-
-            <div id="chatPanel">
-
-                <div class="chat-header">
-
-                    <h2>対戦チャット</h2>
-
-                    <button id="muteButton" type="button">
-                        🔊 ミュート
-                    </button>
-
-                </div>
-
-                <div id="chatMessages"></div>
-
-                <form id="chatForm" onsubmit="return false;">
-
-                    <input id="chatInput"
-                           type="text"
-                           maxlength="100"
-                           autocomplete="off"
-                           placeholder="メッセージを入力">
-
-                    <button id="chatSend" type="button">
-                        送信
-                    </button>
-
-                </form>
-
-                <p id="chatStatus"></p>
-
-            </div>
-
+        <div class="titleVersion">
+            MINE MIND / 0.4.0
         </div>
 
     </div>
 
-    <script type="module" src="./script.js?v=5"></script>
+    <!-- 遊び方画面 -->
+
+    <div id="tutorialScreen" hidden>
+
+        <div class="tutorialContainer">
+
+            <div class="tutorialHeader">
+
+                <button id="tutorialBack">
+                    ← BACK
+                </button>
+
+                <h2>HOW TO PLAY</h2>
+
+                <button id="tutorialLanguage">
+                    EN / JP
+                </button>
+
+            </div>
+
+            <div id="tutorialProgress"></div>
+
+            <div id="tutorialStepNumber"></div>
+
+            <h3 id="tutorialTitle"></h3>
+
+            <div id="tutorialVisual">
+
+                <div id="tutorialRoles" hidden>
+
+                    <div class="tutorialRoleCard mineRole">
+
+                        <div class="tutorialRoleIcon">
+                            💣
+                        </div>
+
+                        <h3 id="tutorialMineRole"></h3>
+
+                        <p id="tutorialMineDescription"></p>
+
+                    </div>
+
+                    <div class="tutorialRoleCard moveRole">
+
+                        <div class="tutorialRoleIcon">
+                            ♟
+                        </div>
+
+                        <h3 id="tutorialMoveRole"></h3>
+
+                        <p id="tutorialMoveDescription"></p>
+
+                    </div>
+
+                </div>
+
+                <div id="tutorialBoardArea">
+
+                    <div id="tutorialBoardLabels"></div>
+
+                    <div id="tutorialBoard"></div>
+
+                </div>
+
+                <div id="tutorialRematch" hidden>
+
+                    <div class="tutorialResultIcon">
+                        🏆
+                    </div>
+
+                    <h3 id="tutorialRematchTitle"></h3>
+
+                    <div class="tutorialRematchButtons">
+
+                        <div id="tutorialSameRole"></div>
+
+                        <div id="tutorialSwapRole"></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div id="tutorialStaminaArea" hidden>
+
+                <span id="tutorialStaminaLabel"></span>
+
+                <div id="tutorialStaminaBar"></div>
+
+                <span id="tutorialStaminaValue"></span>
+
+            </div>
+
+            <div id="tutorialAnimationStatus"></div>
+
+            <p id="tutorialDescription"></p>
+
+            <button id="tutorialReplay">
+                ↻ REPLAY
+            </button>
+
+            <div class="tutorialNavigation">
+
+                <button id="tutorialPrevious">
+                    ← PREVIOUS
+                </button>
+
+                <span id="tutorialPage"></span>
+
+                <button id="tutorialNext">
+                    NEXT →
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ゲーム画面 -->
+
+    <div id="mainContent">
+
+        <h1>MINE MIND</h1>
+
+        <div id="lobby">
+
+            <h2>フレンド対戦</h2>
+
+            <button id="create">
+                ルーム作成
+            </button>
+
+            <div class="join-area">
+
+                <input id="roomInput"
+                       type="text"
+                       maxlength="6"
+                       placeholder="ルーム番号">
+
+                <button id="join">
+                    参加
+                </button>
+
+            </div>
+
+            <p id="lobbyMessage">
+                接続中...
+            </p>
+
+            <button id="backToTitle">
+                タイトルに戻る
+            </button>
+
+        </div>
+
+        <div id="game" hidden>
+
+            <div id="roomInfo"></div>
+
+            <div id="role"></div>
+
+            <div id="turn"></div>
+
+            <div id="phase"></div>
+
+            <div id="status"></div>
+
+            <div class="game-layout">
+
+                <div class="game-main">
+
+                    <div class="board-layout">
+
+                        <div class="column-labels">
+
+                            <span>A</span>
+                            <span>B</span>
+                            <span>C</span>
+                            <span>D</span>
+                            <span>E</span>
+                            <span>F</span>
+                            <span>G</span>
+                            <span>H</span>
+
+                        </div>
+
+                        <div class="row-labels">
+
+                            <span>G</span>
+                            <span>8</span>
+                            <span>7</span>
+                            <span>6</span>
+                            <span>5</span>
+                            <span>4</span>
+                            <span>3</span>
+                            <span>2</span>
+                            <span>1</span>
+                            <span>S</span>
+
+                        </div>
+
+                        <div id="board"></div>
+
+                    </div>
+
+                    <div class="buttons">
+
+                        <button id="confirm" hidden>
+                            地雷設置完了
+                        </button>
+
+                        <button id="end" hidden>
+                            ターン終了
+                        </button>
+
+                        <button id="restart" hidden>
+                            再戦
+                        </button>
+
+                        <button id="leave">
+                            退出
+                        </button>
+
+                    </div>
+
+                    <p id="message"></p>
+
+                    <p id="rematchMessage"></p>
+
+                </div>
+
+                <!-- チャット -->
+
+                <div id="chatPanel">
+
+                    <div class="chat-header">
+
+                        <h2>対戦チャット</h2>
+
+                        <button id="muteButton"
+                                type="button">
+                            🔊 ミュート
+                        </button>
+
+                    </div>
+
+                    <div id="chatMessages"></div>
+
+                    <form id="chatForm"
+                          onsubmit="return false;">
+
+                        <input id="chatInput"
+                               type="text"
+                               maxlength="100"
+                               autocomplete="off"
+                               placeholder="メッセージを入力">
+
+                        <button id="chatSend"
+                                type="button">
+                            送信
+                        </button>
+
+                    </form>
+
+                    <p id="chatStatus"></p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="./title.js?v=2"></script>
+<script src="./tutorial.js?v=3"></script>
+<script type="module" src="./script.js?v=8"></script>
 
 </body>
 </html>
