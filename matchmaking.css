@@ -1,0 +1,222 @@
+/* =========================
+   オンラインマッチング画面
+========================= */
+
+#matchmakingScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow-y: auto;
+
+    background: radial-gradient(
+        ellipse at center,
+        #32141d,
+        #100d13 55%,
+        #070709
+    );
+
+    color: #e8e3dc;
+    font-family: Arial, sans-serif;
+}
+
+.matchmakingContainer {
+    width: min(480px, 90vw);
+    padding: 25px;
+    text-align: center;
+}
+
+.matchmakingLogo {
+    color: #a38d98;
+    font-family: Georgia, serif;
+    font-size: 16px;
+    letter-spacing: 6px;
+}
+
+.matchmakingTitle {
+    font-family: Georgia, serif;
+    font-size: clamp(25px, 5vw, 38px);
+    letter-spacing: 4px;
+    margin: 20px 0;
+}
+
+/* レーダー */
+
+.matchmakingRadar {
+    position: relative;
+
+    width: min(210px, 32vh);
+    aspect-ratio: 1;
+
+    margin: 30px auto;
+
+    overflow: hidden;
+    border-radius: 50%;
+    border: 1px solid #8d4654;
+
+    background:
+        repeating-radial-gradient(
+            circle,
+            transparent 0,
+            transparent 29px,
+            #69313e 30px,
+            transparent 31px
+        ),
+        #100b12;
+
+    box-shadow:
+        0 0 35px #a52c4030,
+        inset 0 0 30px #000;
+}
+
+.matchmakingRadar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        transparent 260deg,
+        #d45a6530 340deg,
+        #d45a65a0 359deg,
+        transparent 360deg
+    );
+
+    animation: matchmakingScan 3s linear infinite;
+}
+
+.matchmakingRadar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background:
+        linear-gradient(
+            transparent 49.7%,
+            #69313e 50%,
+            transparent 50.3%
+        ),
+        linear-gradient(
+            90deg,
+            transparent 49.7%,
+            #69313e 50%,
+            transparent 50.3%
+        );
+}
+
+@keyframes matchmakingScan {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.matchmakingDot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    width: 8px;
+    height: 8px;
+
+    transform: translate(-50%, -50%);
+
+    background: #ff9ca8;
+    border-radius: 50%;
+
+    box-shadow: 0 0 15px #ff526a;
+}
+
+/* 検索状態 */
+
+#matchmakingStatus {
+    color: #e8d5dd;
+    font-size: 18px;
+    letter-spacing: 2px;
+
+    min-height: 45px;
+}
+
+#matchmakingTime {
+    font-size: 34px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+
+    color: #d46a78;
+    letter-spacing: 4px;
+
+    margin: 15px 0 30px;
+}
+
+/* キャンセル */
+
+#matchmakingCancel {
+    width: min(260px, 100%);
+
+    background: #211a23;
+    border: 1px solid #78505d;
+    border-radius: 3px;
+
+    padding: 14px;
+
+    color: #e8e3dc;
+    font-family: Georgia, serif;
+    font-size: 15px;
+    letter-spacing: 3px;
+    font-weight: normal;
+
+    cursor: pointer;
+}
+
+#matchmakingCancel:hover {
+    background: #55202b;
+    border-color: #d45a65;
+}
+
+#matchmakingCancel:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* 次の対戦 */
+
+#nextMatch {
+    background: #8c303e;
+    border: 1px solid #b95a67;
+}
+
+#nextMatch:hover {
+    background: #ad4050;
+}
+
+@media (max-height: 600px) {
+    .matchmakingContainer {
+        padding: 10px;
+    }
+
+    .matchmakingRadar {
+        margin: 15px auto;
+    }
+
+    .matchmakingTitle {
+        margin: 10px 0;
+    }
+
+    #matchmakingTime {
+        margin: 10px 0 15px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .matchmakingRadar::before {
+        animation: none;
+    }
+}
