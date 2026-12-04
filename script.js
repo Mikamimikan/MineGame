@@ -25,7 +25,7 @@ import {
 } from "./matchmaking.js?v=1";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyAJsAQ7swgRhQxNx8qtVdoTqbMZ9tTQc",
+    apiKey: "AIzaSyAJsAQ7swgRhjhQxNx8qtVdoTqbMZ9tTQc",
     authDomain: "minegame-ca365.firebaseapp.com",
     databaseURL: "https://minegame-ca365-default-rtdb.asia-southeast1.firebasedatabase.app",
     projectId: "minegame-ca365",
