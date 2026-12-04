@@ -8,6 +8,7 @@
     z-index: 100;
 
     overflow-y: auto;
+    overflow-x: hidden;
 
     background:
         radial-gradient(
@@ -20,14 +21,18 @@
     color: #e8e3dc;
     font-family: Arial, sans-serif;
 
-    padding: 20px;
+    padding: 15px 20px 110px;
+
+    box-sizing: border-box;
 }
 
 .tutorialContainer {
     width: min(680px, 100%);
     margin: 0 auto;
-    padding-bottom: 20px;
+    padding-bottom: 15px;
 }
+
+/* ヘッダー */
 
 .tutorialHeader {
     display: flex;
@@ -36,7 +41,7 @@
     gap: 10px;
 
     border-bottom: 1px solid #49333d;
-    padding-bottom: 15px;
+    padding-bottom: 12px;
 }
 
 .tutorialHeader h2 {
@@ -45,6 +50,8 @@
     letter-spacing: 3px;
     margin: 0;
 }
+
+/* 共通ボタン */
 
 #tutorialScreen button {
     background: #211a23;
@@ -72,12 +79,14 @@
     cursor: not-allowed;
 }
 
-/* 進行状況 */
+/* =========================
+   進行状況
+========================= */
 
 #tutorialProgress {
     display: flex;
     gap: 5px;
-    margin: 20px 0;
+    margin: 14px 0;
 }
 
 .tutorialProgressPart {
@@ -104,26 +113,30 @@
 
 #tutorialTitle {
     font-size: 25px;
-    margin: 10px 0 20px;
+    margin: 8px 0 14px;
 }
 
-/* アニメーション表示領域 */
+/* =========================
+   アニメーション表示領域
+========================= */
 
 #tutorialVisual {
     display: flex;
     align-items: center;
     justify-content: center;
 
-    min-height: 240px;
+    min-height: 180px;
 
-    padding: 15px;
+    padding: 12px;
 
     background: #0c0b10;
     border: 1px solid #49333d;
     border-radius: 8px;
 }
 
-/* 役割紹介 */
+/* =========================
+   役割紹介
+========================= */
 
 #tutorialRoles {
     display: grid;
@@ -133,7 +146,7 @@
 }
 
 .tutorialRoleCard {
-    padding: 20px 12px;
+    padding: 16px 12px;
 
     background: #1c1820;
     border: 1px solid #4b3c47;
@@ -141,18 +154,18 @@
 }
 
 .tutorialRoleCard h3 {
-    margin: 15px 0 10px;
+    margin: 12px 0 8px;
     font-size: 20px;
 }
 
 .tutorialRoleCard p {
     font-size: 14px;
-    line-height: 1.7;
+    line-height: 1.6;
     color: #c3b9c0;
 }
 
 .tutorialRoleIcon {
-    font-size: 55px;
+    font-size: 48px;
     animation: tutorialFloat 3s ease-in-out infinite;
 }
 
@@ -182,10 +195,12 @@
     }
 }
 
-/* 盤面 */
+/* =========================
+   盤面
+========================= */
 
 #tutorialBoardArea {
-    width: min(400px, 100%);
+    width: min(400px, 100%, 48vh);
 }
 
 #tutorialBoardLabels {
@@ -201,7 +216,7 @@
 
 #tutorialBoard {
     display: grid;
-    grid-template-columns: repeat(8, 1fr);
+    grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 4px;
 }
 
@@ -209,6 +224,7 @@
     position: relative;
 
     aspect-ratio: 1;
+    min-width: 0;
 
     display: flex;
     align-items: center;
@@ -218,7 +234,7 @@
     border: 1px solid #514651;
     border-radius: 4px;
 
-    font-size: clamp(12px, 4vw, 24px);
+    font-size: clamp(12px, 3vh, 24px);
 
     transition:
         background 0.2s,
@@ -279,11 +295,14 @@
     }
 }
 
-/* 爆発 */
+/* =========================
+   爆発
+========================= */
 
 .tutorialCell.explosionCell {
     z-index: 3;
     animation: tutorialExplosion 0.7s ease-out;
+
     background: #642b1b;
     border-color: #ff8c42;
 }
@@ -314,7 +333,9 @@
     box-shadow: 0 0 18px #6cf09570;
 }
 
-/* スタミナ */
+/* =========================
+   スタミナ
+========================= */
 
 #tutorialStaminaArea {
     display: flex;
@@ -322,7 +343,7 @@
     justify-content: center;
     gap: 12px;
 
-    margin-top: 18px;
+    margin-top: 12px;
 
     color: #c7b9c2;
     font-size: 13px;
@@ -354,11 +375,13 @@
     font-weight: bold;
 }
 
-/* 説明文 */
+/* =========================
+   説明文
+========================= */
 
 #tutorialAnimationStatus {
-    min-height: 22px;
-    margin-top: 15px;
+    min-height: 20px;
+    margin-top: 10px;
 
     color: #e2b963;
     font-size: 15px;
@@ -366,26 +389,26 @@
 }
 
 #tutorialDescription {
-    min-height: 65px;
-
     font-size: 15px;
-    line-height: 1.8;
+    line-height: 1.7;
 
     color: #cfc4cc;
     white-space: pre-line;
 
-    margin: 15px 0;
+    margin: 10px 0 14px;
 }
 
-/* 再戦紹介 */
+/* =========================
+   再戦紹介
+========================= */
 
 #tutorialRematch {
     width: 100%;
-    padding: 20px 0;
+    padding: 15px 0;
 }
 
 .tutorialResultIcon {
-    font-size: 55px;
+    font-size: 48px;
 }
 
 .tutorialRematchButtons {
@@ -393,7 +416,7 @@
     justify-content: center;
     gap: 12px;
 
-    margin-top: 25px;
+    margin-top: 18px;
 }
 
 .tutorialRematchButtons div {
@@ -406,37 +429,232 @@
     font-size: 14px;
 }
 
-/* 操作ボタン */
+/* =========================
+   アニメーション再生ボタン
+========================= */
 
 #tutorialReplay {
     color: #bfb0b9;
-    margin-bottom: 20px !important;
+    margin-bottom: 10px !important;
 }
+
+/* =========================
+   画面下部の固定ナビゲーション
+========================= */
 
 .tutorialNavigation {
-    display: flex;
-    justify-content: space-between;
+    position: fixed;
+
+    bottom: 0;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    z-index: 110;
+
+    width: min(720px, 100%);
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr);
+
     align-items: center;
-    gap: 10px;
 
-    border-top: 1px solid #49333d;
-    padding-top: 20px;
+    gap: 15px;
+
+    padding: 16px 20px;
+
+    padding-bottom:
+        calc(16px + env(safe-area-inset-bottom, 0px));
+
+    background:
+        linear-gradient(
+            180deg,
+            #1c141c,
+            #100c12
+        );
+
+    border-top: 1px solid #78505d;
+
+    box-shadow:
+        0 -10px 35px #00000080;
+
+    box-sizing: border-box;
 }
 
-#tutorialNext {
-    background: #57232e !important;
-    border-color: #a44754 !important;
+/* 前へ */
+
+#tutorialScreen #tutorialPrevious {
+    width: 100%;
+    min-height: 48px;
+
+    padding: 12px 15px;
+
+    background: #29212a;
+    border: 1px solid #62505b;
+
+    font-size: 14px;
+    letter-spacing: 1px;
 }
+
+#tutorialScreen #tutorialPrevious:hover {
+    background: #44303b;
+}
+
+#tutorialScreen #tutorialPrevious:disabled {
+    opacity: 0.25;
+}
+
+/* 次へ */
+
+#tutorialScreen #tutorialNext {
+    width: 100%;
+    min-height: 48px;
+
+    padding: 12px 15px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #65232f,
+            #a33b49
+        );
+
+    border: 1px solid #d26773;
+
+    color: #fff5f5;
+
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+
+    box-shadow:
+        0 0 18px #b53b4330;
+}
+
+#tutorialScreen #tutorialNext:hover {
+    background:
+        linear-gradient(
+            135deg,
+            #8c303e,
+            #c34b5a
+        );
+
+    border-color: #ff9da7;
+
+    box-shadow:
+        0 0 25px #b53b4370;
+}
+
+#tutorialScreen #tutorialNext:active {
+    transform: scale(0.97);
+}
+
+/* ページ番号 */
 
 #tutorialPage {
-    color: #aa98a3;
-    font-size: 13px;
+    color: #d2beca;
+    font-size: 14px;
+    font-weight: bold;
+
+    min-width: 50px;
+    text-align: center;
 }
+
+/* =========================
+   高さが小さい画面
+========================= */
+
+@media (max-height: 800px) {
+
+    #tutorialScreen {
+        padding-top: 10px;
+    }
+
+    #tutorialProgress {
+        margin: 10px 0;
+    }
+
+    #tutorialTitle {
+        font-size: 22px;
+        margin: 6px 0 10px;
+    }
+
+    #tutorialVisual {
+        min-height: 140px;
+        padding: 10px;
+    }
+
+    #tutorialBoardArea {
+        width: min(350px, 100%, 45vh);
+    }
+
+    #tutorialDescription {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .tutorialRoleIcon {
+        font-size: 40px;
+    }
+
+    .tutorialRoleCard {
+        padding: 12px 10px;
+    }
+
+    .tutorialRoleCard h3 {
+        margin: 8px 0;
+        font-size: 18px;
+    }
+
+    .tutorialRoleCard p {
+        font-size: 13px;
+    }
+}
+
+/* =========================
+   さらに高さが小さい画面
+========================= */
+
+@media (max-height: 600px) {
+
+    #tutorialScreen {
+        padding-bottom: 90px;
+    }
+
+    #tutorialBoardArea {
+        width: min(280px, 100%, 43vh);
+    }
+
+    #tutorialVisual {
+        min-height: 110px;
+        padding: 8px;
+    }
+
+    .tutorialNavigation {
+        padding: 10px 15px;
+        padding-bottom:
+            calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+
+    #tutorialScreen #tutorialPrevious,
+    #tutorialScreen #tutorialNext {
+        min-height: 42px;
+        padding: 8px 12px;
+    }
+}
+
+/* =========================
+   スマホ対応
+========================= */
 
 @media (max-width: 500px) {
 
     #tutorialScreen {
-        padding: 12px;
+        padding: 12px 12px 100px;
     }
 
     .tutorialHeader {
@@ -444,6 +662,7 @@
     }
 
     .tutorialHeader h2 {
+        font-size: 18px;
         letter-spacing: 1px;
     }
 
@@ -456,14 +675,60 @@
         padding: 10px;
     }
 
+    #tutorialBoardArea {
+        width: min(360px, 100%, 50vh);
+    }
+
     .tutorialRoleCard {
-        padding: 15px 8px;
+        padding: 12px 8px;
+    }
+
+    .tutorialRoleCard h3 {
+        font-size: 16px;
+    }
+
+    .tutorialRoleCard p {
+        font-size: 12px;
     }
 
     #tutorialTitle {
         font-size: 21px;
     }
+
+    #tutorialDescription {
+        font-size: 13px;
+    }
+
+    #tutorialStaminaArea {
+        gap: 7px;
+        font-size: 11px;
+    }
+
+    .tutorialNavigation {
+        gap: 8px;
+        padding: 12px;
+
+        padding-bottom:
+            calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+
+    #tutorialScreen #tutorialPrevious,
+    #tutorialScreen #tutorialNext {
+        font-size: 12px;
+        min-height: 46px;
+        padding: 10px 6px;
+        letter-spacing: 0;
+    }
+
+    #tutorialPage {
+        min-width: 35px;
+        font-size: 12px;
+    }
 }
+
+/* =========================
+   アニメーション軽減設定
+========================= */
 
 @media (prefers-reduced-motion: reduce) {
 
