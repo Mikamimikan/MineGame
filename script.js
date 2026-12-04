@@ -22,10 +22,10 @@ import {
 
 import {
     createMatchmaking
-} from "./matchmaking.js?v=1";
+} from "./matchmaking.js?v=2";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyAJsAQ7swgRhjhQxNx8qtVdoTqbMZ9tTQc",
+    apiKey: "ここに新しいAPIキー",
     authDomain: "minegame-ca365.firebaseapp.com",
     databaseURL: "https://minegame-ca365-default-rtdb.asia-southeast1.firebasedatabase.app",
     projectId: "minegame-ca365",
@@ -96,7 +96,6 @@ try {
 } catch (error) {
 
     $("lobbyMessage").textContent = error.message;
-
     $("titleMessage").textContent = error.message;
 }
 
@@ -112,7 +111,6 @@ function initialState(
 ) {
 
     return {
-
         mineUid,
         moveUid,
         mode,
@@ -140,6 +138,7 @@ function initialState(
         moveVote: "",
 
         departedUid: "",
+        forfeitedUid: "",
 
         phaseUntil: 0
     };
@@ -164,12 +163,10 @@ async function startOnlineRoom(assignment) {
         assignment.mineUid !== uid &&
         assignment.moveUid !== uid
     ) {
-
         throw new Error("Invalid match");
     }
 
     gameMode = "online";
-
     roomId = assignment.roomId;
 
     await set(
@@ -180,7 +177,6 @@ async function startOnlineRoom(assignment) {
     gameRef = ref(db, `rooms/${roomId}/game`);
 
     const result = await runTransaction(
-
         gameRef,
 
         current => {
@@ -207,7 +203,6 @@ async function startOnlineRoom(assignment) {
     );
 
     if (!result.committed) {
-
         throw new Error("ルーム作成失敗");
     }
 
@@ -225,7 +220,6 @@ $("create").onclick = async () => {
     if (busy) return;
 
     busy = true;
-
     gameMode = "friends";
 
     try {
@@ -242,7 +236,6 @@ $("create").onclick = async () => {
         gameRef = ref(db, `rooms/${roomId}/game`);
 
         const result = await runTransaction(
-
             gameRef,
 
             current => {
@@ -256,7 +249,6 @@ $("create").onclick = async () => {
         );
 
         if (!result.committed) {
-
             throw new Error(
                 "ルーム番号が重複しました。再作成してください。"
             );
@@ -293,7 +285,6 @@ $("join").onclick = async () => {
     }
 
     busy = true;
-
     gameMode = "friends";
 
     try {
@@ -308,19 +299,16 @@ $("join").onclick = async () => {
         const snapshot = await get(gameRef);
 
         if (!snapshot.exists()) {
-
             throw new Error("ルームが存在しません");
         }
 
         if (snapshot.val().safeY === undefined) {
-
             throw new Error(
                 "古いルームです。新しいルームを作成してください。"
             );
         }
 
         const result = await runTransaction(
-
             gameRef,
 
             s => {
@@ -346,7 +334,6 @@ $("join").onclick = async () => {
         );
 
         if (!result.committed) {
-
             throw new Error(
                 "参加できません。ルームを確認してください。"
             );
@@ -374,7 +361,6 @@ function startRoom() {
     $("game").hidden = false;
 
     $("roomInfo").textContent =
-
         gameMode === "online"
             ? "ONLINE MATCH"
             : "ROOM : " + roomId;
@@ -382,7 +368,6 @@ function startRoom() {
     if (stopGame) stopGame();
 
     stopGame = onValue(
-
         gameRef,
 
         snapshot => {
@@ -399,36 +384,30 @@ function startRoom() {
                 state.phase !== next.phase ||
                 state.mineUid !== next.mineUid
             ) {
-
                 selectedMines = [];
             }
 
             state = next;
 
             render();
-
             handlePhaseTimer();
 
             if (!chatRef) {
-
                 startChat();
             }
         },
 
         error => {
-
             $("message").textContent = error.message;
         }
     );
 }
 
 function isMineSide() {
-
     return state && state.mineUid === uid;
 }
 
 function isMoveSide() {
-
     return state && state.moveUid === uid;
 }
 
@@ -442,13 +421,35 @@ function opponentUid() {
 }
 
 // =========================
+// 退出制限
+// =========================
+
+function isExitLocked(s) {
+
+    if (!s || s.departedUid) return false;
+
+    if (
+        s.phase === "explosion" ||
+        s.phase === "roundEnd"
+    ) return true;
+
+    // 最終ラウンドの爆死直後も退出を制限
+
+    if (
+        s.phase === "over" &&
+        s.phaseUntil > Date.now()
+    ) return true;
+
+    return false;
+}
+
+// =========================
 // 結果表示
 // =========================
 
 const resultPanel = document.createElement("div");
 
 resultPanel.id = "resultPanel";
-
 resultPanel.hidden = true;
 
 resultPanel.style.cssText = `
@@ -465,7 +466,6 @@ $("message").before(resultPanel);
 function distanceText(value) {
 
     if (value === undefined || value === null) {
-
         return "未挑戦";
     }
 
@@ -490,7 +490,6 @@ function showResults() {
     `;
 
     heading.textContent =
-
         state.phase === "over"
             ? "MATCH RESULT"
             : "ROUND RESULT";
@@ -506,13 +505,11 @@ function showResults() {
     `;
 
     const players = [
-
         {
             name: "あなた",
             value: results[uid],
             color: "#edc15f"
         },
-
         {
             name: "相手",
             value: results[opponentUid()],
@@ -570,13 +567,11 @@ function render() {
     const mines = state.mines || [];
 
     $("role").textContent =
-
         isMineSide()
             ? "あなたは地雷側 💣"
             : "あなたは移動側 🏃";
 
     $("turn").textContent =
-
         "ROUND " + state.round + " / 2"
         + "　｜　TURN " + state.turn;
 
@@ -586,11 +581,9 @@ function render() {
     resultPanel.hidden = true;
 
     const revealMines = [
-
         "explosion",
         "roundEnd",
         "over"
-
     ].includes(state.phase);
 
     for (let y = 9; y >= 0; y--) {
@@ -608,12 +601,10 @@ function render() {
                 (y === 0 ? "S" : y === 9 ? "G" : y);
 
             if (y === 0) {
-
                 cell.classList.add("start");
             }
 
             if (y === 9) {
-
                 cell.classList.add("goal");
             }
 
@@ -626,11 +617,8 @@ function render() {
             );
 
             const visibleMine =
-
                 (isMineSide() && actualMine) ||
-
                 (isMineSide() && selected) ||
-
                 (actualMine && revealMines);
 
             if (visibleMine) {
@@ -655,6 +643,10 @@ function render() {
             ) {
 
                 cell.textContent = "💥";
+
+                if (isExitLocked(state)) {
+                    cell.classList.add("explosion");
+                }
             }
 
             if (
@@ -663,15 +655,13 @@ function render() {
             ) {
 
                 cell.classList.add("player");
-
                 cell.textContent = "●";
 
                 if (actualMine && revealMines) {
 
                     cell.textContent = "💥";
 
-                    if (state.phase !== "over") {
-
+                    if (isExitLocked(state)) {
                         cell.classList.add("explosion");
                     }
                 }
@@ -696,7 +686,6 @@ function render() {
     // 操作ボタン
 
     $("confirm").hidden =
-
         !isMineSide() ||
         state.phase !== "mine" ||
         Boolean(state.departedUid);
@@ -705,7 +694,6 @@ function render() {
         selectedMines.length !== 2;
 
     $("end").hidden =
-
         !isMoveSide() ||
         state.phase !== "move" ||
         Boolean(state.departedUid);
@@ -713,40 +701,72 @@ function render() {
     $("end").disabled = !state.moved;
 
     $("restart").hidden =
-
         state.phase !== "over" ||
         Boolean(state.departedUid);
 
     $("nextMatch").hidden =
-
         gameMode !== "online" ||
-
         (
             state.phase !== "over" &&
             !state.departedUid
         );
 
     const myVote =
-
         isMineSide()
             ? state.mineVote
             : state.moveVote;
 
-    $("restart").disabled = Boolean(myVote);
+    const exitLocked = isExitLocked(state);
+
+    $("restart").disabled =
+        Boolean(myVote) || exitLocked;
+
+    $("leave").disabled = exitLocked;
+
+    $("nextMatch").disabled = exitLocked;
 
     // 相手の退出
 
     if (state.departedUid) {
 
         $("phase").textContent = "対戦終了";
-
         $("status").textContent = "";
 
-        $("message").textContent =
-            "相手が退出しました";
+        if (state.forfeitedUid) {
+
+            if (state.forfeitedUid === uid) {
+
+                $("message").textContent =
+                    "途中退出による敗北";
+
+            } else {
+
+                $("message").textContent =
+                    "🏆 あなたの勝利！";
+
+                $("status").textContent =
+                    "相手が途中退出しました";
+            }
+
+        } else {
+
+            $("message").textContent =
+                state.departedUid === uid
+                    ? "退出しました"
+                    : "相手が退出しました";
+
+            if (state.phase === "over") {
+
+                $("status").textContent =
+                    !state.winner
+                        ? "引き分け"
+                        : state.winner === uid
+                            ? "あなたの勝利"
+                            : "あなたの敗北";
+            }
+        }
 
         if (state.phase === "over") {
-
             showResults();
         }
 
@@ -766,13 +786,11 @@ function render() {
     } else if (state.phase === "mine") {
 
         $("phase").textContent =
-
             isMineSide()
                 ? "地雷を2個設置してください"
                 : "相手が地雷を設置中...";
 
         $("status").textContent =
-
             isMineSide()
                 ? selectedMines.length + " / 2"
                 : "待機中";
@@ -780,13 +798,11 @@ function render() {
     } else if (state.phase === "move") {
 
         $("phase").textContent =
-
             isMoveSide()
                 ? "あなたの移動ターン"
                 : "相手が移動中...";
 
         $("status").textContent =
-
             "スタミナ：" +
             (state.stamina / 2).toFixed(1);
 
@@ -806,7 +822,6 @@ function render() {
             "まもなく役割を交代します...";
 
         $("message").textContent =
-
             state.roundWinner === uid
                 ? "ラウンド勝利！"
                 : "ラウンド終了";
@@ -818,10 +833,12 @@ function render() {
         $("phase").textContent =
             "MATCH COMPLETE";
 
-        $("status").textContent = "";
+        $("status").textContent =
+            exitLocked
+                ? "爆発演出中..."
+                : "";
 
         $("message").textContent =
-
             !state.winner
                 ? "引き分け！"
                 : state.winner === uid
@@ -830,7 +847,9 @@ function render() {
 
         showResults();
 
-        showRematchStatus();
+        if (!exitLocked) {
+            showRematchStatus();
+        }
     }
 }
 
@@ -870,7 +889,6 @@ async function changeGame(update) {
     try {
 
         await runTransaction(
-
             gameRef,
 
             s => {
@@ -896,15 +914,10 @@ async function changeGame(update) {
 function sameTurn(s, expected) {
 
     return (
-
         s &&
-
         !s.departedUid &&
-
         s.match === expected.match &&
-
         s.round === expected.round &&
-
         s.turn === expected.turn
     );
 }
@@ -912,7 +925,6 @@ function sameTurn(s, expected) {
 function currentTurn() {
 
     return {
-
         match: state.match,
         round: state.round,
         turn: state.turn
@@ -928,7 +940,6 @@ function finishRound(s, winner) {
     s.results ||= {};
 
     s.results[s.moveUid] =
-
         s.playerY === 9
             ? 9
             : s.safeY ?? 0;
@@ -941,7 +952,6 @@ function finishRound(s, winner) {
     if (s.round === 1) {
 
         s.phase = "roundEnd";
-
         s.phaseUntil = Date.now() + 3000;
 
     } else {
@@ -953,7 +963,6 @@ function finishRound(s, winner) {
             s.results[s.moveUid] ?? 0;
 
         s.winner =
-
             mineScore > moveScore
                 ? s.mineUid
                 : moveScore > mineScore
@@ -962,7 +971,13 @@ function finishRound(s, winner) {
 
         s.phase = "over";
 
-        s.phaseUntil = 0;
+        // 爆死時は最終ラウンドでも
+        // 3秒間操作を制限する
+
+        s.phaseUntil =
+            winner === s.mineUid
+                ? Date.now() + 3000
+                : 0;
     }
 
     return s;
@@ -975,7 +990,6 @@ function finishRound(s, winner) {
 function finishTurn(s) {
 
     const hit = (s.mines || []).some(
-
         m =>
             m.x === s.playerX &&
             m.y === s.playerY
@@ -984,14 +998,12 @@ function finishTurn(s) {
     // 爆死したターンは得点に含めない
 
     if (hit) {
-
         return finishRound(s, s.mineUid);
     }
 
     s.safeY = s.playerY;
 
     s.phase = "explosion";
-
     s.phaseUntil = Date.now() + 1500;
 
     return s;
@@ -1022,7 +1034,6 @@ function clickCell(x, y) {
         ) return;
 
         const index = selectedMines.findIndex(
-
             m => m.x === x && m.y === y
         );
 
@@ -1071,7 +1082,6 @@ function clickCell(x, y) {
             }
 
             if (s.stamina === 0) {
-
                 return finishTurn(s);
             }
 
@@ -1092,7 +1102,6 @@ $("confirm").onclick = () => {
     ) return;
 
     const mines = selectedMines.map(
-
         m => ({ ...m })
     );
 
@@ -1107,12 +1116,10 @@ $("confirm").onclick = () => {
         ) return;
 
         const invalid = mines.some(m =>
-
             m.x < 0 ||
             m.x > 7 ||
             m.y < 1 ||
             m.y > 8 ||
-
             (
                 m.x === s.playerX &&
                 m.y === s.playerY
@@ -1124,9 +1131,7 @@ $("confirm").onclick = () => {
         s.mines = mines;
 
         s.phase = "move";
-
         s.stamina = MAX_STAMINA;
-
         s.moved = false;
 
         return s;
@@ -1166,24 +1171,38 @@ function handlePhaseTimer() {
 
     if (!state || state.departedUid) return;
 
+    // 最終ラウンドの爆発演出終了
+
+    if (state.phase === "over") {
+
+        if (state.phaseUntil > Date.now()) {
+
+            phaseTimer = setTimeout(() => {
+
+                if (state && state.phase === "over") {
+                    render();
+                }
+
+            }, state.phaseUntil - Date.now() + 50);
+        }
+
+        return;
+    }
+
     if (
         state.phase !== "explosion" &&
         state.phase !== "roundEnd"
     ) return;
 
     const expected = {
-
         ...currentTurn(),
-
         phase: state.phase
     };
 
     const currentGameRef = gameRef;
 
     const delay = Math.max(
-
         0,
-
         (state.phaseUntil || Date.now()) -
         Date.now()
     );
@@ -1193,7 +1212,6 @@ function handlePhaseTimer() {
         try {
 
             await runTransaction(
-
                 currentGameRef,
 
                 s => {
@@ -1206,15 +1224,11 @@ function handlePhaseTimer() {
                     if (s.phase === "explosion") {
 
                         s.mines = [];
-
                         s.stamina = MAX_STAMINA;
-
                         s.moved = false;
 
                         s.turn++;
-
                         s.phase = "mine";
-
                         s.phaseUntil = 0;
 
                         return s;
@@ -1225,7 +1239,6 @@ function handlePhaseTimer() {
                         const oldMineUid = s.mineUid;
 
                         s.mineUid = s.moveUid;
-
                         s.moveUid = oldMineUid;
 
                         s.round = 2;
@@ -1238,13 +1251,10 @@ function handlePhaseTimer() {
                         s.stamina = MAX_STAMINA;
 
                         s.mines = [];
-
                         s.moved = false;
 
                         s.phase = "mine";
-
                         s.roundWinner = "";
-
                         s.phaseUntil = 0;
 
                         return s;
@@ -1269,13 +1279,11 @@ function handlePhaseTimer() {
 function showRematchStatus() {
 
     const myVote =
-
         isMineSide()
             ? state.mineVote
             : state.moveVote;
 
     const enemyVote =
-
         isMineSide()
             ? state.moveVote
             : state.mineVote;
@@ -1302,7 +1310,8 @@ $("restart").onclick = () => {
     if (
         !state ||
         state.phase !== "over" ||
-        state.departedUid
+        state.departedUid ||
+        isExitLocked(state)
     ) return;
 
     const expectedMatch = state.match;
@@ -1312,7 +1321,8 @@ $("restart").onclick = () => {
         if (
             !s ||
             s.phase !== "over" ||
-            s.match !== expectedMatch
+            s.match !== expectedMatch ||
+            isExitLocked(s)
         ) return;
 
         if (s.mineUid === uid) {
@@ -1331,13 +1341,9 @@ $("restart").onclick = () => {
         if (s.mineVote && s.moveVote) {
 
             return initialState(
-
                 s.mineUid,
-
                 s.moveUid,
-
                 s.match + 1,
-
                 s.mode || gameMode
             );
         }
@@ -1355,11 +1361,8 @@ function containsURL(text) {
     if (typeof text !== "string") return true;
 
     const normalized = text
-
         .normalize("NFKC")
-
         .toLowerCase()
-
         .replace(
             /[\u200B-\u200D\uFEFF]/g,
             ""
@@ -1396,7 +1399,6 @@ function startChat() {
     );
 
     stopChat = onValue(
-
         chatQuery,
 
         snapshot => {
@@ -1459,14 +1461,12 @@ function renderChat() {
         message.className = "chat-message";
 
         message.classList.add(
-
             data.role === "地雷側"
                 ? "mine-side"
                 : "move-side"
         );
 
         if (data.uid === uid) {
-
             message.classList.add("my-message");
         }
 
@@ -1475,15 +1475,12 @@ function renderChat() {
         name.className = "chat-name";
 
         name.textContent =
-
             data.role +
-
             (data.uid === uid ? "（自分）" : "");
 
         const text = document.createElement("div");
 
         text.className = "chat-text";
-
         text.textContent = data.text;
 
         message.appendChild(name);
@@ -1505,7 +1502,6 @@ $("muteButton").onclick = () => {
     muted = !muted;
 
     $("muteButton").textContent =
-
         muted
             ? "🔇 ミュート解除"
             : "🔊 ミュート";
@@ -1581,7 +1577,6 @@ async function sendChat() {
     try {
 
         await push(chatRef, {
-
             uid,
 
             role: isMineSide()
@@ -1596,7 +1591,6 @@ async function sendChat() {
         lastChatTime = Date.now();
 
         if (input.value.trim() === text) {
-
             input.value = "";
         }
 
@@ -1626,7 +1620,6 @@ $("chatForm").onsubmit = event => {
 $("chatSend").onclick = sendChat;
 
 $("chatInput").addEventListener(
-
     "keydown",
 
     event => {
@@ -1647,12 +1640,14 @@ $("chatInput").addEventListener(
 // ルーム退出通知
 // =========================
 
-async function notifyDeparture() {
+async function notifyDeparture(
+    expectedMatch,
+    allowForfeit = false
+) {
 
-    if (!gameRef || !state) return;
+    if (!gameRef || !state) return false;
 
-    await runTransaction(
-
+    const result = await runTransaction(
         gameRef,
 
         s => {
@@ -1664,9 +1659,45 @@ async function notifyDeparture() {
                 s.moveUid !== uid
             ) return;
 
-            if (!s.departedUid) {
+            if (s.match !== expectedMatch) return;
 
-                s.departedUid = uid;
+            // 相手がすでに退出済み
+
+            if (s.departedUid) return s;
+
+            // 爆発・役割交代中は退出不可
+
+            if (isExitLocked(s)) return;
+
+            const inProgress =
+                s.phase !== "over" &&
+                s.phase !== "waiting";
+
+            if (inProgress && !allowForfeit) return;
+
+            s.departedUid = uid;
+
+            // 試合途中の退出は敗北
+
+            if (inProgress) {
+
+                s.forfeitedUid = uid;
+
+                s.winner =
+                    s.mineUid === uid
+                        ? s.moveUid
+                        : s.mineUid;
+
+                s.results ||= {};
+
+                s.results[s.moveUid] =
+                    s.safeY ?? 0;
+
+                s.phase = "over";
+                s.phaseUntil = 0;
+
+                s.mineVote = "";
+                s.moveVote = "";
             }
 
             return s;
@@ -1674,6 +1705,8 @@ async function notifyDeparture() {
 
         { applyLocally: false }
     );
+
+    return result.committed;
 }
 
 // =========================
@@ -1717,6 +1750,10 @@ function resetRoom() {
 
     $("chatStatus").classList.remove("error");
 
+    $("leave").disabled = false;
+    $("restart").disabled = false;
+    $("nextMatch").disabled = false;
+
     resultPanel.hidden = true;
 
     $("game").hidden = true;
@@ -1735,7 +1772,8 @@ $("nextMatch").onclick = async () => {
         busy ||
         chatBusy ||
         !state ||
-        gameMode !== "online"
+        gameMode !== "online" ||
+        isExitLocked(state)
     ) return;
 
     if (
@@ -1746,15 +1784,26 @@ $("nextMatch").onclick = async () => {
     busy = true;
 
     const previousOpponent = opponentUid();
+    const expectedMatch = state.match;
 
     try {
 
-        await notifyDeparture();
+        const success = await notifyDeparture(
+            expectedMatch,
+            false
+        );
+
+        if (!success) {
+
+            $("message").textContent =
+                "対戦状態が変わりました";
+
+            return;
+        }
 
         resetRoom();
 
         matchmaking.start({
-
             excludeOpponent: previousOpponent
         });
 
@@ -1774,13 +1823,46 @@ $("nextMatch").onclick = async () => {
 
 $("leave").onclick = async () => {
 
-    if (busy || chatBusy) return;
+    if (
+        busy ||
+        chatBusy ||
+        !state ||
+        isExitLocked(state)
+    ) return;
+
+    const expectedMatch = state.match;
+
+    const inProgress =
+        state.phase !== "over" &&
+        state.phase !== "waiting" &&
+        !state.departedUid;
+
+    if (inProgress) {
+
+        const confirmed = window.confirm(
+            "試合途中で退出すると敗北になります。\n" +
+            "本当に退出しますか？"
+        );
+
+        if (!confirmed) return;
+    }
 
     busy = true;
 
     try {
 
-        await notifyDeparture();
+        const success = await notifyDeparture(
+            expectedMatch,
+            inProgress
+        );
+
+        if (!success) {
+
+            $("message").textContent =
+                "現在は退出できません";
+
+            return;
+        }
 
         resetRoom();
 
