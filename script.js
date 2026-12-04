@@ -1875,3 +1875,398 @@ $("leave").onclick = async () => {
         busy = false;
     }
 };
+
+// =========================
+// MINE MIND 0.6.0
+// プロフィール・新UI連携
+// =========================
+
+const profileCache = new Map();
+
+const profileListeners = new Map();
+
+let profileSyncError = "";
+
+let profileSaveQueue = Promise.resolve();
+
+
+// =========================
+// プロフィール保存
+// =========================
+
+function saveMyProfile() {
+
+    if (!uid || !window.MineProfile) {
+        return Promise.resolve();
+    }
+
+    const profile = MineProfile.get();
+
+    profileCache.set(uid, profile);
+
+    profileSaveQueue = profileSaveQueue
+        .catch(() => {})
+        .then(async () => {
+
+            await set(
+                ref(db, `profiles/${uid}`),
+                {
+                    name: profile.name,
+                    skin: profile.skin
+                }
+            );
+
+            profileSyncError = "";
+
+        })
+        .catch(error => {
+
+            console.error(
+                "Profile save error:",
+                error
+            );
+
+            profileSyncError =
+                "プロフィールの同期に失敗しました";
+
+            $("titleMessage").textContent =
+                profileSyncError;
+
+        });
+
+    return profileSaveQueue;
+}
+
+
+// =========================
+// プロフィール取得
+// =========================
+
+function getPlayerProfile(playerUid) {
+
+    if (!playerUid) {
+
+        return {
+            name: "WAITING...",
+            skin: "pawn"
+        };
+
+    }
+
+    if (playerUid === uid) {
+
+        return MineProfile.get();
+
+    }
+
+    return profileCache.get(playerUid) || {
+
+        name: "PLAYER",
+        skin: "pawn"
+
+    };
+}
+
+
+// =========================
+// プロフィール監視解除
+// =========================
+
+function stopProfileListeners() {
+
+    for (const unsubscribe of
+        profileListeners.values()) {
+
+        unsubscribe();
+
+    }
+
+    profileListeners.clear();
+
+    profileCache.clear();
+
+}
+
+
+// =========================
+// 対戦相手のプロフィール監視
+// =========================
+
+function watchMatchProfiles() {
+
+    if (!state || !uid) return;
+
+    const players = new Set(
+
+        [
+            state.mineUid,
+            state.moveUid
+        ].filter(Boolean)
+
+    );
+
+    for (const [
+        playerUid,
+        unsubscribe
+    ] of profileListeners) {
+
+        if (!players.has(playerUid)) {
+
+            unsubscribe();
+
+            profileListeners.delete(
+                playerUid
+            );
+
+            profileCache.delete(
+                playerUid
+            );
+
+        }
+    }
+
+    for (const playerUid of players) {
+
+        if (playerUid === uid) continue;
+
+        if (
+            profileListeners.has(playerUid)
+        ) continue;
+
+        const unsubscribe = onValue(
+
+            ref(
+                db,
+                `profiles/${playerUid}`
+            ),
+
+            snapshot => {
+
+                profileCache.set(
+
+                    playerUid,
+
+                    MineProfile.normalize(
+                        snapshot.val()
+                    )
+
+                );
+
+                if (
+                    state &&
+                    (
+                        state.mineUid === playerUid ||
+                        state.moveUid === playerUid
+                    )
+                ) {
+
+                    render();
+
+                }
+
+            },
+
+            error => {
+
+                console.error(
+                    "Profile read error:",
+                    error
+                );
+
+            }
+
+        );
+
+        profileListeners.set(
+            playerUid,
+            unsubscribe
+        );
+
+    }
+}
+
+
+// =========================
+// 新UI描画
+// =========================
+
+function updateModernUI() {
+
+    if (
+        !state ||
+        !window.MineGameUI ||
+        !window.MineProfile
+    ) return;
+
+    const me = getPlayerProfile(uid);
+
+    const opponent = getPlayerProfile(
+        opponentUid()
+    );
+
+    const runner = getPlayerProfile(
+        state.moveUid
+    );
+
+    // スタミナ・プロフィール・駒
+
+    MineGameUI.render({
+
+        me,
+
+        opponent,
+
+        runnerSkin: runner.skin,
+
+        stamina: state.stamina,
+
+        phase: state.phase,
+
+        departed: Boolean(
+            state.departedUid
+        )
+
+    });
+
+    // 結果表示を右側に移動
+
+    const resultArea =
+        document.querySelector(
+            ".result-area"
+        );
+
+    if (
+        resultArea &&
+        resultPanel.parentElement !== resultArea
+    ) {
+
+        resultArea.prepend(resultPanel);
+
+    }
+
+    // 役割表示から旧絵文字を削除
+
+    $("role").textContent =
+        isMineSide()
+            ? "あなたは地雷側"
+            : "あなたは移動側";
+
+    // 対戦結果にプレイヤー名を反映
+
+    if (!resultPanel.hidden) {
+
+        const scoreBoxes =
+            resultPanel.querySelectorAll(
+                ":scope > div > div"
+            );
+
+        if (scoreBoxes[0]?.firstElementChild) {
+
+            scoreBoxes[0]
+                .firstElementChild
+                .textContent = me.name;
+
+        }
+
+        if (scoreBoxes[1]?.firstElementChild) {
+
+            scoreBoxes[1]
+                .firstElementChild
+                .textContent = opponent.name;
+
+        }
+
+    }
+
+}
+
+
+// =========================
+// 既存の描画処理と連携
+// =========================
+
+const originalRender = render;
+
+render = function () {
+
+    originalRender();
+
+    if (!state) return;
+
+    watchMatchProfiles();
+
+    updateModernUI();
+
+};
+
+
+// =========================
+// 退出時のプロフィールリセット
+// =========================
+
+const originalResetRoom = resetRoom;
+
+resetRoom = function () {
+
+    stopProfileListeners();
+
+    originalResetRoom();
+
+    if (window.MineGameUI) {
+
+        MineGameUI.renderProfiles(
+
+            MineProfile.get(),
+
+            {
+                name: "WAITING...",
+                skin: "pawn"
+            }
+
+        );
+
+        MineGameUI.renderStamina(5);
+
+    }
+
+};
+
+
+// =========================
+// プロフィール変更イベント
+// =========================
+
+window.addEventListener(
+
+    "mine-profile-change",
+
+    async () => {
+
+        await saveMyProfile();
+
+        if (state) {
+
+            render();
+
+        } else if (window.MineGameUI) {
+
+            MineGameUI.renderProfiles(
+                MineProfile.get()
+            );
+
+        }
+
+    }
+
+);
+
+
+// =========================
+// Firebase接続後の初回保存
+// =========================
+
+if (uid && window.MineProfile) {
+
+    saveMyProfile();
+
+}
