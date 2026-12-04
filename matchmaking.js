@@ -1,7 +1,6 @@
 import {
     ref,
-    runTransaction,
-    get
+    runTransaction
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
 export function createMatchmaking({
@@ -9,14 +8,13 @@ export function createMatchmaking({
     uid,
     onMatched
 }) {
-
     const $ = id => document.getElementById(id);
-
     const queueRef = ref(db, "matchmaking");
 
     const LEASE_TIME = 15000;
     const ASSIGNMENT_TIME = 120000;
     const POLL_INTERVAL = 2000;
+    const REMATCH_WAIT = 10000;
 
     let searching = false;
     let processing = false;
@@ -40,7 +38,6 @@ export function createMatchmaking({
     }
 
     function updateClock() {
-
         const seconds = Math.floor(
             (Date.now() - startedAt) / 1000
         );
@@ -54,7 +51,6 @@ export function createMatchmaking({
     }
 
     function stopTimers() {
-
         clearInterval(clockTimer);
         clearTimeout(pollTimer);
 
@@ -63,26 +59,19 @@ export function createMatchmaking({
     }
 
     function closeScreen() {
-
         searching = false;
-
         stopTimers();
-
         $("matchmakingScreen").hidden = true;
     }
 
     function cleanQueue(queue, now) {
-
         queue.waiting ||= {};
         queue.assignments ||= {};
 
         for (const [id, player] of
             Object.entries(queue.waiting)) {
 
-            if (
-                !player ||
-                player.expiresAt <= now
-            ) {
+            if (!player || player.expiresAt <= now) {
                 delete queue.waiting[id];
             }
         }
@@ -90,10 +79,7 @@ export function createMatchmaking({
         for (const [id, assignment] of
             Object.entries(queue.assignments)) {
 
-            if (
-                !assignment ||
-                assignment.expiresAt <= now
-            ) {
+            if (!assignment || assignment.expiresAt <= now) {
                 delete queue.assignments[id];
             }
         }
@@ -102,11 +88,9 @@ export function createMatchmaking({
     }
 
     async function acceptMatch(assignment) {
-
         if (!searching) return;
 
         searching = false;
-
         stopTimers();
 
         $("matchmakingCancel").disabled = true;
@@ -122,13 +106,11 @@ export function createMatchmaking({
                 : assignment.mineUid;
 
         try {
-
             await onMatched(assignment);
 
             await runTransaction(
                 queueRef,
                 queue => {
-
                     if (!queue) return;
 
                     const current =
@@ -149,7 +131,6 @@ export function createMatchmaking({
             closeScreen();
 
         } catch (error) {
-
             setStatus(
                 "対戦開始に失敗しました",
                 "FAILED TO START MATCH"
@@ -162,7 +143,6 @@ export function createMatchmaking({
     }
 
     async function poll() {
-
         if (
             !searching ||
             processing ||
@@ -177,17 +157,13 @@ export function createMatchmaking({
             "online_" + crypto.randomUUID();
 
         const randomRole = Math.random() < 0.5;
-
         const currentSearchId = searchId;
 
         try {
-
             const result = await runTransaction(
-
                 queueRef,
 
                 current => {
-
                     const queue = cleanQueue(
                         current || {},
                         now
@@ -197,14 +173,11 @@ export function createMatchmaking({
                         queue.assignments[uid];
 
                     if (existing) {
-
                         return queue;
                     }
 
                     queue.waiting[uid] = {
-
                         uid,
-
                         searchId: currentSearchId,
 
                         joinedAt:
@@ -217,17 +190,13 @@ export function createMatchmaking({
                         lastOpponent
                     };
 
+                    // 自分以外の待機プレイヤー
+
                     const candidates =
                         Object.values(queue.waiting)
 
                         .filter(player =>
-
                             player.uid !== uid &&
-
-                            player.uid !== lastOpponent &&
-
-                            player.lastOpponent !== uid &&
-
                             !queue.assignments[player.uid]
                         )
 
@@ -235,12 +204,41 @@ export function createMatchmaking({
                             a.joinedAt - b.joinedAt
                         );
 
-                    if (candidates.length === 0) {
+                    // 直前の対戦相手以外を優先
 
+                    const preferred =
+                        candidates.filter(player =>
+                            player.uid !== lastOpponent &&
+                            player.lastOpponent !== uid
+                        );
+
+                    // 10秒経過後は同じ相手も許可
+
+                    const fallback =
+                        candidates.filter(player => {
+
+                            const myWaiting =
+                                queue.waiting[uid];
+
+                            const myReady =
+                                player.uid !== lastOpponent ||
+                                now - myWaiting.joinedAt
+                                    >= REMATCH_WAIT;
+
+                            const enemyReady =
+                                player.lastOpponent !== uid ||
+                                now - player.joinedAt
+                                    >= REMATCH_WAIT;
+
+                            return myReady && enemyReady;
+                        });
+
+                    const opponent =
+                        preferred[0] || fallback[0];
+
+                    if (!opponent) {
                         return queue;
                     }
-
-                    const opponent = candidates[0];
 
                     const mineUid = randomRole
                         ? uid
@@ -251,7 +249,6 @@ export function createMatchmaking({
                         : uid;
 
                     const assignment = {
-
                         roomId,
                         mineUid,
                         moveUid,
@@ -261,21 +258,16 @@ export function createMatchmaking({
                     };
 
                     queue.assignments[uid] = {
-
                         ...assignment,
-
                         searchId: currentSearchId
                     };
 
                     queue.assignments[opponent.uid] = {
-
                         ...assignment,
-
                         searchId: opponent.searchId
                     };
 
                     delete queue.waiting[uid];
-
                     delete queue.waiting[opponent.uid];
 
                     return queue;
@@ -292,9 +284,7 @@ export function createMatchmaking({
                 assignment &&
                 assignment.searchId === currentSearchId
             ) {
-
                 await acceptMatch(assignment);
-
                 return;
             }
 
@@ -317,7 +307,6 @@ export function createMatchmaking({
             processing = false;
 
             if (searching && !cancelling) {
-
                 pollTimer = setTimeout(
                     poll,
                     POLL_INTERVAL
@@ -336,13 +325,11 @@ export function createMatchmaking({
         cancelling = false;
 
         searchId = crypto.randomUUID();
-
         lastOpponent = excludeOpponent;
 
         startedAt = Date.now();
 
         $("matchmakingScreen").hidden = false;
-
         $("matchmakingCancel").disabled = false;
 
         $("matchmakingHeading").textContent =
@@ -370,7 +357,6 @@ export function createMatchmaking({
         try {
 
             await runTransaction(
-
                 queueRef,
 
                 current => {
@@ -424,7 +410,6 @@ export function createMatchmaking({
         try {
 
             const result = await runTransaction(
-
                 queueRef,
 
                 queue => {
@@ -433,8 +418,6 @@ export function createMatchmaking({
 
                     const assignment =
                         queue.assignments?.[uid];
-
-                    // マッチング成立後は対戦を優先
 
                     if (
                         assignment &&
@@ -473,9 +456,7 @@ export function createMatchmaking({
                 assignment.searchId === searchId &&
                 searching
             ) {
-
                 await acceptMatch(assignment);
-
                 return;
             }
 
@@ -495,6 +476,14 @@ export function createMatchmaking({
         } finally {
 
             cancelling = false;
+
+            if (searching && !processing) {
+                clearTimeout(pollTimer);
+                pollTimer = setTimeout(
+                    poll,
+                    POLL_INTERVAL
+                );
+            }
         }
     }
 
