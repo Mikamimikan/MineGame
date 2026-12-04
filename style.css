@@ -1081,3 +1081,80 @@ body:not(.title-active):has(#game:not([hidden])) {
         font-size: 12px;
     }
 }
+
+/* ========================================
+   0.6.2 CHAT UI
+======================================== */
+
+.chat-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 3px;
+}
+
+.chat-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 42px;
+
+    flex-shrink: 0;
+
+    background: #100e13;
+    border: 1px solid #62565b;
+    border-radius: 3px;
+}
+
+.chat-avatar svg {
+    width: 90%;
+    height: 95%;
+    pointer-events: none;
+}
+
+.chat-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.chat-name {
+    font-size: 11px;
+    font-weight: bold;
+    margin-bottom: 5px;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-text {
+    color: #eee8e2;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.chat-message.mine-side {
+    border-left: 3px solid #c66b73;
+}
+
+.chat-message.move-side {
+    border-left: 3px solid #91b5d1;
+}
+
+.mine-side .chat-name {
+    color: #e49ba1;
+}
+
+.move-side .chat-name {
+    color: #b2d0e8;
+}
+
+.chat-message.my-message {
+    background: #38313b;
+}
