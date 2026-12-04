@@ -1,14 +1,5 @@
 import {
-    initializeApp
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-
-import {
-    getAuth,
-    signInAnonymously
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
-import {
-    getDatabase,
+    db,
     ref,
     set,
     get,
@@ -17,26 +8,13 @@ import {
     push,
     query,
     limitToLast,
-    serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+    serverTimestamp,
+    connectFirebase
+} from "./firebase.js?v=1";
 
 import {
     createMatchmaking
 } from "./matchmaking.js?v=2";
-
-const firebaseConfig = {
-    apiKey: "AIzaSyDt0LbwbsaF6b7b1A-9JKtcyHEsObGI9qU",
-    authDomain: "minegame-ca365.firebaseapp.com",
-    databaseURL: "https://minegame-ca365-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "minegame-ca365",
-    storageBucket: "minegame-ca365.firebasestorage.app",
-    messagingSenderId: "472584270933",
-    appId: "1:472584270933:web:dc2d316157beabecb2d0dc"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getDatabase(app);
 
 const $ = id => document.getElementById(id);
 
@@ -73,13 +51,7 @@ $("playOnline").disabled = true;
 
 try {
 
-    await auth.authStateReady();
-
-    if (!auth.currentUser) {
-        await signInAnonymously(auth);
-    }
-
-    uid = auth.currentUser.uid;
+    uid = await connectFirebase();
 
     matchmaking = createMatchmaking({
         db,
