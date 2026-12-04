@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
 
     <meta charset="UTF-8">
@@ -12,6 +13,7 @@
     <link rel="stylesheet" href="./style.css?v=5">
     <link rel="stylesheet" href="./title.css?v=1">
     <link rel="stylesheet" href="./tutorial.css?v=2">
+    <link rel="stylesheet" href="./matchmaking.css?v=1">
 
 </head>
 
@@ -61,7 +63,45 @@
         </div>
 
         <div class="titleVersion">
-            MINE MIND / 0.4.0
+            MINE MIND / 0.5.0
+        </div>
+
+    </div>
+
+    <!-- オンラインマッチング -->
+
+    <div id="matchmakingScreen" hidden>
+
+        <div class="matchmakingContainer">
+
+            <div class="matchmakingLogo">
+                MINE MIND
+            </div>
+
+            <h2 id="matchmakingHeading"
+                class="matchmakingTitle">
+                PLAY ONLINE
+            </h2>
+
+            <div class="matchmakingRadar">
+
+                <div class="matchmakingDot"></div>
+
+            </div>
+
+            <div id="matchmakingStatus">
+                SEARCHING FOR OPPONENT...
+            </div>
+
+            <div id="matchmakingTime">
+                00:00
+            </div>
+
+            <button id="matchmakingCancel"
+                    type="button">
+                CANCEL
+            </button>
+
         </div>
 
     </div>
@@ -287,6 +327,10 @@
                             再戦
                         </button>
 
+                        <button id="nextMatch" hidden>
+                            対戦
+                        </button>
+
                         <button id="leave">
                             退出
                         </button>
@@ -343,8 +387,12 @@
     </div>
 
     <script src="./title.js?v=2"></script>
-<script src="./tutorial.js?v=3"></script>
-<script type="module" src="./script.js?v=8"></script>
+
+    <script src="./tutorial.js?v=3"></script>
+
+    <script type="module"
+            src="./script.js?v=9"></script>
 
 </body>
+
 </html>
