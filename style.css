@@ -963,3 +963,121 @@ body:not(.title-active):has(#game:not([hidden])) {
         animation: none;
     }
 }
+
+/* =========================
+   0.6.1 中央配置調整
+========================= */
+
+@media (min-width: 1101px) {
+
+    /* ヘッダーを左右対称にする */
+
+    .match-header {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1.6fr)
+            minmax(0, 1fr);
+
+        gap: 16px;
+    }
+
+    /* 自分と相手のプロフィール */
+
+    #matchProfiles {
+        display: grid;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 30px !important;
+        align-items: center;
+    }
+
+    #matchProfiles .profile-card {
+        justify-self: center;
+        width: max-content;
+        max-width: 100%;
+    }
+
+    .profile-avatar {
+        width: 48px;
+        height: 54px;
+    }
+
+    .profile-name {
+        font-size: 16px;
+    }
+
+    .profile-rating {
+        font-size: 12px;
+    }
+
+    /* 盤面を画面全体の中央に配置 */
+
+    .game-layout {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1.8fr)
+            minmax(0, 1fr);
+
+        gap: 16px;
+    }
+
+    .game-main {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    /* 座標ラベルの幅を補正 */
+
+    .board-layout {
+        transform: translateX(-13px);
+    }
+
+    /* チャットは右側に固定 */
+
+    .game-sidebar {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    /* スタミナは右上 */
+
+    #staminaPanel {
+        width: 100%;
+        max-width: 300px;
+        justify-self: end;
+    }
+
+    /* 操作ボタンは盤面の真下 */
+
+    .buttons {
+        justify-content: center;
+    }
+}
+
+/* 中間サイズの画面 */
+
+@media (min-width: 751px) and (max-width: 1100px) {
+
+    .match-header {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 1.5fr)
+            minmax(160px, 1fr);
+    }
+
+    .game-layout {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(220px, 260px);
+    }
+
+    .profile-avatar {
+        width: 36px;
+        height: 42px;
+    }
+
+    .profile-name {
+        font-size: 12px;
+    }
+}
